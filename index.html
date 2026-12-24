@@ -148,6 +148,8 @@
     .linkrow{grid-template-columns:1fr auto}
     .linkrow .in:first-child{grid-column:1/-1}
   }
+  .notice{margin:0 0 14px;padding:12px 16px;border-radius:10px;background:var(--soft);border-left:4px solid var(--accent)}
+  .notice[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -178,6 +180,7 @@
 
 <!-- 로그인 후 -->
 <main id="app" hidden>
+  <div class="notice" id="notice" role="status" hidden></div>
   <section class="stats" id="stats"></section>
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" data-tab="board" aria-selected="true">현황판</button>
@@ -255,6 +258,11 @@
 /* ▼▼▼ Apps Script 웹 앱 주소 (배포 후 받은 주소를 붙여 넣기) ▼▼▼ */
 const API_URL = "https://script.google.com/macros/s/AKfycbywxgN7d5SxPFQsLR_p1vBmiwvb71QNBMYc0HvBrTgM96mNqiO_gkr_6v5msCVNyXi8/exec";
 /* ▲▲▲ */
+
+/* 추가 제출 마감 시각(한국 시간). 시트 [설정]의 종료일도 같은 날짜여야 함 */
+const DEADLINE = new Date("2026-12-28T09:00:00+09:00");
+const DEADLINE_TEXT = "12/28(월) 오전 9시";
+const isOpen = () => !!(D && D.open) && Date.now() < DEADLINE.getTime();
 
 const ALLOWED = ["pdf", "png", "jpg", "jpeg", "gif", "webp", "zip"];
 const CODE_EXT = ["py","js","ts","html","htm","css","java","c","cpp","h","cs","json","ipynb","jsx","tsx","php","rb","go","rs","kt","swift","sh","txt","md","vue","sql","xml","yml","yaml","gs","hwp","hwpx","docx","pptx","xlsx"];
@@ -340,10 +348,18 @@ async function refresh() {
   if (!out.ok) { if (out.code !== "auth" && out.code !== "mustChange") toast(out.error); return; }
   D = out;
   $("#siteTitle").textContent = D.title; document.title = D.title;
-  $("#btnToday") && ($("#btnToday").disabled = !D.open || !!D.me.admin);
-  if ($("#btnToday")) $("#btnToday").title = D.open ? "" : "올리는 기간이 아닙니다";
+  $("#btnToday") && ($("#btnToday").disabled = !isOpen() || !!D.me.admin);
+  if ($("#btnToday")) $("#btnToday").title = isOpen() ? "" : "올리는 기간이 아닙니다";
   if (D.me.admin) $("#btnToday").hidden = true;
-  renderStats(); renderBoard(); renderFeed(); renderMine();
+  renderNotice(); renderStats(); renderBoard(); renderFeed(); renderMine();
+}
+
+/* ── 추가 제출 안내 ── */
+function renderNotice() {
+  const n = $("#notice"), over = Date.now() >= DEADLINE.getTime();
+  n.hidden = !over && !isOpen();
+  n.replaceChildren(el("b", {}, over ? "보고서 제출이 마감되었습니다." : "추가 보고서를 받습니다."),
+    over ? " (" + DEADLINE_TEXT + " 마감)" : " " + DEADLINE_TEXT + "까지 낼 수 있습니다.");
 }
 
 /* ── 요약 ── */
@@ -351,10 +367,10 @@ function renderStats() {
   const ds = days();
   const todayCount = new Set(D.reports.filter(r => r.date === D.today).map(r => r.owner)).size;
   const mine = D.reports.filter(r => r.owner === D.me.id);
-  const left = D.open ? ds.length - ds.indexOf(D.today) - 1 : 0;
+  const left = isOpen() ? ds.length - ds.indexOf(D.today) - 1 : 0;
   const stat = (k, v, s) => el("div", { class: "stat" }, el("div", { class: "k" }, k), el("div", { class: "v" }, v, s ? el("small", {}, " " + s) : null));
   $("#stats").replaceChildren(
-    stat("오늘", md(D.today).label + " (" + md(D.today).dow + ")", D.open ? "남은 날 " + left + "일" : "기간 아님"),
+    stat("오늘", md(D.today).label + " (" + md(D.today).dow + ")", isOpen() ? "남은 날 " + left + "일" : "기간 아님"),
     stat("오늘 올린 사람", todayCount, "/ " + D.members.length + "명"),
     stat("전체 보고서", D.reports.length, "건"),
     D.me.admin ? stat("비공개 보고서", D.reports.filter(r => !r.public).length, "건")
@@ -394,7 +410,7 @@ function renderBoard() {
 function card(r, showOwner = true) {
   return el("button", { class: "rcard", onclick: () => openView(r) },
     el("div", { class: "top" }, showOwner ? el("b", {}, r.owner) : null, el("span", {}, md(r.date).label + " (" + md(r.date).dow + ")"), el("span", { class: "grow" }),
-      r.editable ? el("span", { class: "pill edit" }, "오늘 · 고칠 수 있음") : null,
+      r.editable && isOpen() ? el("span", { class: "pill edit" }, "오늘 · 고칠 수 있음") : null,
       r.hidden ? el("span", { class: "pill hid" }, "관리자 숨김") : null,
       el("span", { class: "pill " + (r.public ? "pub" : "pri") }, r.public ? "공개" : "비공개")),
     el("div", { class: "t" }, r.title),
@@ -418,7 +434,7 @@ $("#fDate").addEventListener("change", renderFeed); $("#fWho").addEventListener(
 function renderMine() {
   const list = sorted(D.reports.filter(r => r.owner === D.me.id));
   $("#mine").replaceChildren(...(list.length ? list.map(r => card(r, false))
-    : [el("div", { class: "empty" }, D.me.admin ? "관리자 계정은 보고서를 쓰지 않습니다." : D.open ? "아직 올린 보고서가 없습니다. 위의 [오늘 보고서 쓰기]를 누르세요." : "올리는 기간이 아닙니다.")]));
+    : [el("div", { class: "empty" }, D.me.admin ? "관리자 계정은 보고서를 쓰지 않습니다." : isOpen() ? "아직 올린 보고서가 없습니다. 위의 [오늘 보고서 쓰기]를 누르세요." : "올리는 기간이 아닙니다.")]));
 }
 
 document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
@@ -445,7 +461,7 @@ function openView(r) {
         kindOf(it.name, it.mime) !== "zip" ? el("button", { class: "btn sm", onclick: () => showFile(it) }, "보기") : null,
         el("button", { class: "btn sm", onclick: () => downloadFile(it) }, "받기"))));
   $("#viewer").hidden = true; $("#viewer").replaceChildren();
-  $("#vEdit").hidden = !r.editable;
+  $("#vEdit").hidden = !r.editable || !isOpen();
   $("#dView").showModal();
 }
 $("#vEdit").addEventListener("click", () => { $("#dView").close(); openEdit(); });
@@ -488,7 +504,7 @@ let queue = [];   // 새로 고른 파일 {file, row, state}
 function todayReport() { return D && D.reports.find(r => r.owner === D.me.id && r.date === D.today); }
 function openEdit() {
   if (uploading) return $("#dEdit").showModal();
-  if (!D || !D.open) return toast("지금은 올리는 기간이 아닙니다.");
+  if (!isOpen()) return toast("지금은 올리는 기간이 아닙니다.");
   const f = $("#fEdit"); f.reset(); setMsg(f, ""); queue = [];
   const r = todayReport();
   $("#eTitle").textContent = md(D.today).label + " (" + md(D.today).dow + ") 보고서" + (r ? " 고치기" : " 쓰기");
@@ -505,6 +521,7 @@ function renderEditFiles(r) {
   $("#eFiles").replaceChildren(...saved, ...queue.map(q => q.row));
 }
 async function removeSaved(it, btn) {
+  if (!isOpen()) return setMsg($("#fEdit"), "제출이 마감되어 고칠 수 없습니다.");
   if (btn.dataset.sure !== "1") { btn.dataset.sure = "1"; btn.textContent = "정말 지우기"; setTimeout(() => { btn.dataset.sure = ""; btn.textContent = "지우기"; }, 3000); return; }
   btn.disabled = true;
   const out = await api("removeFile", { token: S.token, fileId: it.id });
@@ -584,6 +601,7 @@ window.addEventListener("beforeunload", e => { if (uploading) { e.preventDefault
 $("#fEdit").addEventListener("submit", async e => {
   e.preventDefault(); const f = e.target; setMsg(f, "");
   if (uploading) return;
+  if (!isOpen()) return setMsg(f, "제출이 마감되었습니다. (" + DEADLINE_TEXT + ")");
   const links = [...$("#eLinks").children].map(row => { const [n, u] = row.querySelectorAll("input"); let url = u.value.trim(); if (url && !/^https?:\/\//i.test(url)) url = "https://" + url; return { name: n.value.trim(), url }; }).filter(l => l.url);
   const btn = $("#eSave"); btn.disabled = true; setEditLock(true);
   const myGen = gen;
