@@ -45,6 +45,8 @@ let student=GusanStudent.dress(T,groups.slice(H,H+7),GusanStudent.saved())
   }
   link('남 · 여',v=>v.sex=v.sex==='m'?'f':'m')
   link('옷 바꾸기',v=>GusanStudent.next(v))
+  link('머리 바꾸기',v=>GusanStudent.hair(v))
+  link('모습 바꾸기',v=>GusanStudent.look(v))
 }
 
 let hdDistance=0,hdCut=true,hdView=-1,hdPos=new T.Vector3()
