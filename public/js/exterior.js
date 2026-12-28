@@ -45,7 +45,7 @@ g.GusanExterior=function(canvas,{hero=false}={}){
   const T=g.THREE,phone=min(screen.width,screen.height)<700
   const ren=new T.WebGLRenderer({canvas,antialias:true})
   ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap
-  const scene=new T.Scene(),cam=new T.PerspectiveCamera(34,1,60,40000);cam.up.set(0,0,1)
+  const scene=new T.Scene(),cam=new T.PerspectiveCamera(34,1,2,40000);cam.up.set(0,0,1)
   scene.fog=new T.Fog(0xc4dcea,3200,15000)
   const sky=new T.Mesh(new T.SphereGeometry(30000,24,14),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,
     vertexShader:'varying float h;void main(){h=position.z/30000.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -486,17 +486,23 @@ g.GusanExterior=function(canvas,{hero=false}={}){
   }
   function draw(now){
     const t=still?0:now/1000,a=yaw+(hero?.1*sin(t*.12):0),d=dist*max(1,1.35/cam.aspect)
-    cam.position.set(aim[0]+d*sin(a)*cos(pitch),aim[1]-d*cos(a)*cos(pitch),aim[2]+d*sin(pitch));cam.lookAt(...aim);sky.position.copy(cam.position);drive(t);ren.render(scene,cam)
+    const cx=aim[0]+d*sin(a)*cos(pitch),cy=aim[1]-d*cos(a)*cos(pitch)
+    const cz=max(land((cx+1050)/K,(600-cy)/K)+10,aim[2]+d*sin(pitch))
+    cam.position.set(cx,cy,cz);cam.lookAt(aim[0],aim[1],cz-d*sin(pitch));sky.position.copy(cam.position);drive(t);ren.render(scene,cam)
   }
   if(!hero){
     const touch=new Map();canvas.style.touchAction='none';const gap=()=>{const [a,e]=[...touch.values()];return hypot(a[0]-e[0],a[1]-e[1])}
+    const lift=dy=>{aim[2]=clamp(aim[2]-dy*dist*.0015,LOW+10,500)}
+    canvas.oncontextmenu=e=>e.preventDefault()
     canvas.onpointerdown=e=>{trip++;canvas.setPointerCapture(e.pointerId);touch.set(e.pointerId,[e.clientX,e.clientY])}
     canvas.onpointermove=e=>{
       const p=touch.get(e.pointerId);if(!p)return
-      if(touch.size===2){const a=gap();touch.set(e.pointerId,[e.clientX,e.clientY]);dist=clamp(dist*a/max(1,gap()),500,5200);return}
-      yaw-=(e.clientX-p[0])*.005;pitch=clamp(pitch+(e.clientY-p[1])*.004,.12,1.5);touch.set(e.pointerId,[e.clientX,e.clientY])}
+      if(touch.size===2){const a=gap();lift((e.clientY-p[1])/2);touch.set(e.pointerId,[e.clientX,e.clientY]);dist=clamp(dist*a/max(1,gap()),70,5200);return}
+      if(e.shiftKey||e.buttons===2)lift(e.clientY-p[1])
+      else{yaw-=(e.clientX-p[0])*.005;pitch=clamp(pitch+(e.clientY-p[1])*.005,-.65,1.55)}
+      touch.set(e.pointerId,[e.clientX,e.clientY])}
     canvas.onlostpointercapture=e=>touch.delete(e.pointerId)
-    canvas.onwheel=e=>{e.preventDefault();dist=clamp(dist*Math.exp(e.deltaY*.001),500,5200)}
+    canvas.onwheel=e=>{e.preventDefault();trip++;dist=clamp(dist*Math.exp(e.deltaY*.001),70,5200)}
   }
   ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=true
   new ResizeObserver(resize).observe(canvas);resize()

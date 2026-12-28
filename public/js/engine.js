@@ -130,7 +130,12 @@ onkeyup=e=>keys.delete(e.code)
 onblur=()=>{keys.clear();jx=jy=0}
 $('use').onclick=useItem;$('hop').onpointerdown=jump;$('runbtn').onclick=()=>{$('runbtn').classList.toggle('on',run=!run)}
 function drag(el,move,end){el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);let a=e.clientX,b=e.clientY;el.onpointermove=f=>{if(f.pointerId!==e.pointerId)return;move(f.clientX-a,f.clientY-b,f);a=f.clientX;b=f.clientY};el.onlostpointercapture=()=>{el.onpointermove=null;end?.()}}}
-drag(ren.domElement,(a,b)=>{if(mode!==4){yaw+=a*.007;pitch=max(mode===3?(roomFeature?.minPitch??.45):-.7,min(mode===3?1.52:1.15,pitch+b*.006))}})
+// 드래그와 방향키가 같은 범위에서 움직이도록 한다.
+function tiltCamera(delta){
+ const low=mode===3?(roomFeature?.minPitch??.12):mode===2?-1.18:-1.42
+ pitch=max(low,min(mode===3?1.55:mode===2?1.14:1.45,pitch+delta))
+}
+drag(ren.domElement,(a,b)=>{if(mode!==4){yaw+=a*.007;tiltCamera(b*.006)}})
 function stick(a,b){let k=max(1,hypot(a,b)/36);jx=a/k/36;jy=-b/k/36;$('joy').firstChild.style.transform='translate('+a/k+'px,'+b/k+'px)'}
 drag($('joy'),(a,b,e)=>{let r=$('joy').getBoundingClientRect();stick(e.clientX-r.left-57,e.clientY-r.top-57)},()=>stick(0,0))
 onwheel=e=>zoom=min(1.5,max(.52,zoom*Math.exp(e.deltaY*.001)))
@@ -613,7 +618,7 @@ function frame(now){
  if(mode!==4){
    yaw+=dt*2.1*(keys.has('ArrowRight')-keys.has('ArrowLeft'))
    const tilt=keys.has('ArrowDown')-keys.has('ArrowUp')
-   if(tilt)pitch=max(mode===3?(roomFeature?.minPitch??.45):mode===2?-.34:-.7,min(mode===3?1.52:mode===2?.45:1.15,pitch+dt*1.25*tilt))
+   if(tilt)tiltCamera(dt*1.25*tilt)
  }
  let a=jx+keys.has('KeyD')-keys.has('KeyA'),b=jy+keys.has('KeyW')-keys.has('KeyS'),s=sin(yaw),c=cos(yaw),speed=(run||keys.has('ShiftLeft')||keys.has('ShiftRight')?4.00*(powers?.who==='cap'?1.4:1):2.10)/max(1,hypot(a,b)),dx=(a*c+b*s)*speed,dy=(b*c-a*s)*speed
  if(powers?.thrust){const flySpeed=5.8/max(1,hypot(a,b));dx=(a*c+b*s)*flySpeed;dy=(b*c-a*s)*flySpeed}
@@ -666,15 +671,21 @@ function frame(now){
    cam.lookAt(W/2,focusY,.6)
  }
  else{
- let r=0,eye=z+1.16,k=Math.tan(max(-.14,min(.65,pitch+.20)))
- if(powers?.flying){eye=z+.62;k=Math.tan(max(-.14,min(.65,pitch+.10)))}
- if(mode===2)for(let i=.04;i<=2.9*zoom;i+=.04){let h=eye+k*i;if(powers?.cameraBlocked(x-s*i,y-c*i,h)||h>(roomFeature?.ceiling?.(x-s*i,y-c*i)||rooms[id].height||2.8)-.21||ground(x-s*i,y-c*i,.115)>h-.12)break;r=i}
+ // 시선 각도에 따라 호를 그리며 이동하고, 천장과 바닥 앞에서 멈춘다.
+ const flying=powers?.flying,eye=z+(flying?.62:1.16),angle=pitch+(flying?.10:.20)
+ const horizontal=cos(angle),vertical=sin(angle)
+ let r=0
+ if(mode===2)for(let i=.04;i<=3.14*zoom;i+=.04){
+   const u=x-s*i*horizontal,w=y-c*i*horizontal,h=eye+vertical*i
+   if(powers?.cameraBlocked(u,w,h)||h>(roomFeature?.ceiling?.(u,w)||rooms[id].height||2.8)-.21||ground(u,w,.115)>h-.12)break
+   r=i
+ }
  // 장애물 접근 시 즉시 당기고 멀어질 때만 완만하게 복귀
  const snap=hdView!==mode||hdPos.distanceToSquared(hero.position)>1
  hdDistance=snap?r:Math.min(r,hdDistance+(r-hdDistance)*(1-Math.exp(-11*dt)))
  r=hdDistance;hdCut=snap?r<.55:r<(hdCut?.62:.50)
  if(hdCut){hero.visible=false;{const e=z+(seat?1.12:student.eye);cam.position.set(x,y,e);cam.lookAt(x+s,y+c,e-Math.tan(pitch))}}
- else{cam.position.set(x-s*r,y-c*r,eye+k*r);cam.lookAt(x,y,eye)}
+ else{cam.position.set(x-s*r*horizontal,y-c*r*horizontal,eye+vertical*r);cam.lookAt(x,y,eye)}
  }
  $('area').textContent=custom?rooms[id].name:cls?(x>8.1?'복도':rooms[id].name)+(stored?' · 제출됨':''):x>6.14?(y>4.73?'휴게실 A':y>1.43?'휴게실 B':'인바디'):x<2.3&&y>5.13?'창고':x>2.51&&x<5.31&&y>5.23?'사무실':'진료 공간'
  let n=seat?0:held||near(),hint=$('hint');$('use').textContent=held?'놓기':'집기';hint.textContent=now<until?msg:n?'E · '+label(n)+(held?' 놓기':' 집기'):'';hint.style.display=hint.textContent?'flex':'none'
