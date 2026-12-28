@@ -589,7 +589,7 @@ onpagehide=()=>{
  try{sessionStorage.setItem(slot,JSON.stringify({x,y,z:powers?.flying?ground(x,y):z,v:powers?.flying?0:v,face,yaw,pitch,mode,held,seat,seatFacing,stored,spin,angle,rot,zoom,orbitY,points:items.map(([i])=>groups[i].position.toArray())}))}catch{}
 }
 try{
- const old=["cafeteria","vending_room"].includes(id)?null:JSON.parse(sessionStorage.getItem(slot))
+ const old=id==="cafeteria"?null:JSON.parse(sessionStorage.getItem(slot))
  if(old&&old.points.length===items.length){
  view(old.mode)
  ;({x,y,z,v,face,yaw,pitch,held,seat,seatFacing,stored,spin,angle,rot,zoom,orbitY}=old)
@@ -652,7 +652,8 @@ function frame(now){
   groups[H+3].rotation.x=groups[H+6].rotation.x=seat?-Math.PI/2:0
   if(seat){groups[H+2].rotation.x=groups[H+5].rotation.x=Math.PI/2;groups[H+1].rotation.x=groups[H+4].rotation.x=.68}
   roomFeature.update?.(dt,now)
- }
+ } student.walk(q,!!seat,!!held)
+
  shadow.position.set(x,y,ground(x,y)+.009)
  if(roomFeature?.tilt)shadow.rotation.x=shadow.position.z<roomFeature.floor(x,y)+.012?roomFeature.tilt(y):0
  if(held){let g=groups[held];g.position.set(x+.34*sin(face),y+.34*cos(face),z+(label(held)==='의자'?.24:.69));g.rotation.z=-face;if(small()){g.position.x+=.19*cos(face);g.position.y-=.19*sin(face);g.position.z=z+.805}}

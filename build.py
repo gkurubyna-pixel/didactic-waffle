@@ -31,7 +31,7 @@ def 크기(m):      # 복도가 붙은 방은 복도를 뺀 크기
     return f"{w:g} × {d:g}" + (f" × {m['height']:g}" if 'height' in m else '') + ' m' + (f" · {m['unitsNote'] + ' ' if 'unitsNote' in m else ''}{m['units']:g}칸" if 'units' in m else '')
 def 설명(id, js):
     m = 목록[id]; _, 기능, 활동, 소개 = 방[id]
-    표 = {'js/three.min.js': '3D 라이브러리(three.js, MIT)', 'js/room-tools.js': '방 기능 버튼 틀', 'js/student.js': '학생 캐릭터(교복·체육복)',
+    표 = {'js/three.min.js': '3D 라이브러리(three.js, MIT)', 'js/room-tools.js': '방 기능 버튼 틀', 'js/student.js': '학생 캐릭터(체육복)',
          'js/engine.js': '이동·충돌·카메라 공통 엔진', f'data/{id}.js': '방 자료: 가구 위치·크기·색', 'activities/core.js': '체험 활동 공통 틀'}
     return '\r\n'.join([f"구산고 3D · {m['name']}", '', 'index.html을 더블클릭하면 열립니다. 크롬이나 엣지를 쓰세요. 인터넷이 없어도 됩니다.', '',
         f'크기(가로 × 세로 × 높이): {크기(m)}', f'할 수 있는 것: {소개}', '', '[파일]'] +
@@ -68,7 +68,10 @@ def 만들기():
     (P / 'exterior.html').write_text(읽기('exterior.html').replace('{{앞}}', '').replace('{{홈숨김}}', ''), encoding='utf-8')
     묶기('gusan-3d-all', 전체)
     크 = lambda n: f"{(P / 'download' / (n + '.zip')).stat().st_size / 1048576:.1f}MB"
-    t = 읽기('index.html').replace('{{카드}}', '\n'.join(카드)).replace('{{수}}', str(len(방))).replace('{{전체크기}}', 크('gusan-3d-all'))
+    카드.insert(0, f'''<article class="card" data-type="전경"><a class="art" href="exterior.html"><img src="img/exterior.jpg" alt="학교 전경 3D 화면" width="640" height="360"></a>
+<div class="card-copy"><h3 class="card-top">학교 전경</h3><p class="card-desc">하늘에서 학교 한 바퀴 돌아보기</p><p class="size">건물 5개 동, 운동장, 주변 마을</p>
+<div class="acts"><a href="exterior.html">둘러보기</a><a class="get" href="download/exterior.zip" download>소스 받기 <small>{(P / 'download/exterior.zip').stat().st_size / 1024:.0f}KB</small></a></div></div></article>''')
+    t = 읽기('index.html').replace('{{카드}}', '\n'.join(카드)).replace('{{수}}', str(len(방))).replace('{{카드수}}', str(len(카드))).replace('{{전체크기}}', 크('gusan-3d-all'))
     (P / 'index.html').write_text(t, encoding='utf-8')
     # 클라우드플레어 페이지 설정: 응답 머리글과 없는 주소 화면
     (P / '_headers').write_text('/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  X-Frame-Options: SAMEORIGIN\n', encoding='utf-8')

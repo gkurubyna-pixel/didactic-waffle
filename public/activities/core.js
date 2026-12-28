@@ -23,7 +23,7 @@ const choice=(list,selected,fn)=>{
 }
 const title={
  cafeteria:'급식 받기',classroom:'칠판 쓰기',art_room:'픽셀 공방',tech_lab:'풍력 발전기',shoe_lockers:'신발 갈아 신기',
- clinic:'시력표 게임',science_lab:'빛 합성 실험',studyroom:'집중 타이머',computer_lab:'코딩 미로',vending_room:'주스 만들기',
+ clinic:'시력표 게임',science_lab:'빛 합성 실험',studyroom:'집중 타이머',computer_lab:'코딩 미로',
  music_room:'연주 녹음',auditorium:'내 발표 자료',broadcast_room:'아나운서 체험',gymnasium:'5슛 챌린지',sports_courts:'페널티킥'
 }
 const modules={}

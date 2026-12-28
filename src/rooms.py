@@ -15,5 +15,4 @@
   'cafeteria':      ('생활', ['cafeteria'], ['cafeteria'], '식판에 급식을 담아 식사하기'),
   'clinic':         ('생활', [], ['clinic'], '시력표 방향 맞히기 게임'),
   'shoe_lockers':   ('생활', [], ['shoe_lockers'], '운동화 골라 신고 학교 탐험하기'),
-  'vending_room':   ('생활', ['vending_room'], ['vending_room'], '과일을 섞어 나만의 주스 만들기'),
 }
