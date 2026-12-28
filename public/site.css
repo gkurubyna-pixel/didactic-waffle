@@ -250,3 +250,13 @@ kbd{display:inline-block;font:700 13px/1.45 monospace;border:1px solid #a4b8cf;b
 .all{margin-top:34px;text-align:center}
 
 @media(max-width:700px){.acts{flex-direction:column;display:flex}.acts a{width:auto;box-sizing:border-box;text-align:center}}
+
+.source-help{margin:18px auto 0;text-align:center;color:#425978;font-size:15px;line-height:1.75;word-break:keep-all;text-wrap:balance}
+.source-help p{margin:4px 0}
+.source-help code{color:#214d91;font-weight:700}
+footer a{white-space:nowrap}
+@media(max-width:700px){
+ .source-help{font-size:14px;text-align:left;text-wrap:pretty}
+ footer .wrap{justify-content:center;text-align:center;word-break:keep-all}
+ footer a{margin:0}
+}
