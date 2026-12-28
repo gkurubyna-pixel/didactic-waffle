@@ -16,6 +16,8 @@ const 체형={
   m:{이름:'남학생', 어깨:.172, 가슴:.156, 허리:.136, 골반:.144},
   f:{이름:'여학생', 어깨:.150, 가슴:.136, 허리:.112, 골반:.142}
 }
+// 머리 부피(클수록 두툼하다)와 다발 굵기
+const 머리부피=1.1, 다발굵기=2.15
 // 머리 모양. 맨 앞이 기본
 const 머리={m:{as:'애즈펌', part:'가르마펌', sport:'스포츠머리'}, f:{layer:'레이어드', long:'긴머리', pony:'포니테일', bob:'단발'}}
 // 모습: 폭·키는 몸 크기, 머리는 머리 크기, 목은 턱이 놓이는 높이, 모양은 머리의 [좌우, 앞뒤, 위아래] 비
@@ -172,7 +174,7 @@ function dress(T,joints,{sex,wear,look='std',hair:cut}){
   for(const s of [-1,1]){const e=ball(head,mat(살색,.7),s*.0905,-.008,-.012,.009,.019,.027);e.rotation.z=s*.35;ball(head,mat(0xe6ae8e,.8),s*.0965,-.003,-.012,.0035,.011,.017).rotation.z=s*.35}
 
   // 머리카락: 정수리에서 내려오는 결이 있는 곡면. edge는 얼굴 쪽 0 → 뒤통수 π에서 끝나는 각도
-  const hair=mat(0x1a1413,.8),shine=new T.MeshStandardMaterial({color:머리색,roughness:.6,side:T.DoubleSide,vertexColors:true}),steps={
+  const hair=mat(머리색,.5),shine=new T.MeshStandardMaterial({color:머리색,roughness:.5,side:T.DoubleSide,vertexColors:true}),steps={
     bob:[[0,1.3],[.55,1.33],[.8,1.42],[1.02,1.8],[1.35,1.95],[PI,2.1]],
     layer:[[0,.98],[.3,1.06],[.62,1.3],[.9,1.62],[1.1,1.86],[1.35,1.95],[PI,2.1]],
     long:[[0,.98],[.4,1.05],[.72,1.26],[.95,1.66],[1.1,1.86],[1.35,1.95],[PI,2.1]],
@@ -186,8 +188,8 @@ function dress(T,joints,{sex,wear,look='std',hair:cut}){
     for(let i=0;i<=R+1;i++)for(let j=0;j<=A;j++){
       const f=j/A*2*PI-PI,F=abs(f),v=min(1,i/R),bang=max(0,1-F/.95)
       const saw=(n,o)=>{const u=((f*n+o)%1+1)%1;return u<.68?u/.68:(1-u)/.32},tip=bang*(cut==='bob'?.15*saw(2.6,.2)+.02*saw(5.2,.4)-.05:0)+(1-bang)*.035*sin(f*19)                       // 앞머리 끝은 갈래지게
-      const th=v*(edge(F)*.95+tip*.5),comb=1+v*(.022*sin(f*17+2.2*sin(f*2+.6))+.013*sin(f*41)+bang*.03*saw(girl?2.6:1.9,girl?.2:.35)),k=(i>R?.9:1)*comb*(girl?1:cut==='sport'?.955:.985)*(1+(girl?.012:.03)*sin(min(PI,th*1.7))*(1-bang*.4))
-      const band=Math.exp(-(((th-.82-.05*sin(f*23))/.13)**2))*(.65+.35*sin(f*41))*(.55+.45*cos(f));ink.push(.5+.3*band,.48+.25*band,.47+.22*band)
+      const th=v*(edge(F)+tip*.6),comb=1+v*(.022*sin(f*17+2.2*sin(f*2+.6))+.013*sin(f*41)+bang*.03*saw(girl?2.6:1.9,girl?.2:.35)),k=(i>R?.88:1)*(1+(comb-1)*.6)*(cut==='sport'?1.03:1.0+(머리부피-1)*.75)*(1+(girl?.012:.03)*sin(min(PI,th*1.7))*(1-bang*.4))
+      const band=Math.exp(-(((th-.82-.05*sin(f*23))/.13)**2))*(.65+.35*sin(f*41))*(.55+.45*cos(f));ink.push(.85+1.6*band,.82+1.35*band,.8+1.2*band)
       pos.push(.1005*k*sin(th)*sin(f),-.009+.1175*k*sin(th)*cos(f),.006+.132*(i>R?.985:1)*(1+(girl?0:.02)*(1-v))*cos(th))
       if(i<=R&&j<A){const q=i*(A+1)+j,w=q+A+1;idx.push(q,w,q+1,q+1,w,w+1)}
     }
@@ -198,11 +200,14 @@ function dress(T,joints,{sex,wear,look='std',hair:cut}){
     const pos=[],idx=[],ink=[],V=(a,q)=>[a[0]-q[0],a[1]-q[1],a[2]-q[2]],X3=(a,q)=>[a[1]*q[2]-a[2]*q[1],a[2]*q[0]-a[0]*q[2],a[0]*q[1]-a[1]*q[0]],U=a=>{const l=Math.hypot(...a)||1;return a.map(e=>e/l)}
     let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647
     const on=(th,f,k)=>[.1005*k*sin(th)*sin(f),-.009+.1175*k*sin(th)*cos(f),.006+.132*k*cos(th)]
-    const tuft=(at,size,{N=9,flat=.62,gloss=.42,fat=.2,glow=1.1,M=6}={})=>{
-      const base=pos.length/3,tone=.72+rnd()*.62
+    let turn=0;const M=8,vol=cut==='sport'?1.04:girl?머리부피:1+(머리부피-1)*.55
+    const tuft=(at,size,{N=9,flat=.62,gloss=.42,fat=.2,glow=1.1,keep=false}={})=>{
+      if(!keep&&cut!=='sport'&&turn++%2)return
+      size*=다발굵기*(cut==='sport'?.56:girl?1:.86)
+      const base=pos.length/3,tone=.88+rnd()*.26
       for(let i=0;i<=N;i++){
-        const u=i/N,c=at(u),T1=U(V(at(min(1,u+.02)),at(max(0,u-.02)))),O=U([c[0],c[1]+.009,c[2]<-.02?0:c[2]-.006]),B=U(X3(T1,O)),Q=X3(B,T1),w=size*max(.03,sin(PI*(fat+(1-fat)*u))**.75),g=(1+glow*Math.exp(-(((u-gloss)/.16)**2)))*tone
-        for(let j=0;j<M;j++){const a=j/M*2*PI;pos.push(...c.map((e,k)=>e+B[k]*w*cos(a)+Q[k]*w*flat*sin(a)));ink.push(g,g*.94,g*.9);if(i<N){const q=base+i*M+j,n=base+i*M+(j+1)%M;idx.push(q,n,q+M,n,n+M,q+M)}}
+        const u=i/N,c=at(u),T1=U(V(at(min(1,u+.02)),at(max(0,u-.02)))),O=U([c[0],c[1]+.009,c[2]<-.02?0:c[2]-.006]),B=U(X3(T1,O)),Q=X3(B,T1),w=size*max(.03,sin(PI*(fat+(.95-fat)*u))**.62),g=(1+glow*Math.exp(-(((u-gloss)/.16)**2)))*tone
+        for(let j=0;j<M;j++){const a=j/M*2*PI;const v=c.map((e,k)=>e+B[k]*w*cos(a)+Q[k]*w*flat*sin(a));pos.push(v[0]*vol,-.009+(v[1]+.009)*vol,v[2]>0?v[2]*vol:v[2]);ink.push(g,g*.94,g*.9);if(i<N){const q=base+i*M+j,n=base+i*M+(j+1)%M;idx.push(q,n,q+M,n,n+M,q+M)}}
       }
     }
     // 두상을 따라 흐르는 굽은 다발
@@ -211,7 +216,7 @@ function dress(T,joints,{sex,wear,look='std',hair:cut}){
     // 숱: 정수리부터 아래로 층층이 겹치는 가는 가닥. rows = [시작, 가닥 수, 떠 있는 정도]
     const coat=(rows,{from=0,size=.0085,over=.1,curl=.05,skip=0}={})=>{for(const [th,n,up] of rows)for(let i=0;i<n;i++){
       const f=(i+rnd())/n*2*PI-PI,F=abs(f);if(F<from||rnd()<skip)continue;const a=th+rnd()*.2,e=edge(F)+over*(rnd()-.35),p1=rnd()*6,k=1.025+up*(.55+.7*rnd()),w=curl*(rnd()-.5)*2;if(e-a<.18)continue
-      tuft(u=>on(a+(e-a)*u,f+(w*u+.035*sin(u*5+p1)*u)/max(.4,sin(a+(e-a)*u)),1+(k-1)*(.35+.65*sin(PI*min(1,.12+u*.78)))),size*(.7+rnd()*.65),{N:9,M:5,flat:.55,fat:.3,gloss:.38+.12*rnd()})}}
+      tuft(u=>on(a+(e-a)*u,f+(w*u+.035*sin(u*5+p1)*u)/max(.4,sin(a+(e-a)*u)),1+(k-1)*(.35+.65*sin(PI*min(1,.12+u*.78)))),size*(.7+rnd()*.65),{N:9,flat:.55,fat:.3,gloss:.38+.12*rnd()})}}
     if(!girl)coat(cut==='sport'?[[.95,95,-.045],[1.2,95,-.05],[1.45,70,-.055]]:[[1.0,90,.02],[1.25,90,0],[1.5,70,-.015]],{from:.95,size:.0068,over:.2,curl:.04})
     if(girl&&cut!=='pony')coat([[.95,70,.05],[.62,95,.075],[.3,85,.095],[.04,60,.11]],{from:cut==='layer'?.55:.62})
     if(cut==='as'){                                                    // 애즈펌: 굽이치는 다발이 이마를 살짝 덮는다
@@ -223,28 +228,28 @@ function dress(T,joints,{sex,wear,look='std',hair:cut}){
       for(const s of [-1,1])for(let i=0;i<26;i++){const q=i/26,a=.12+q*.72+rnd()*.05,f0=.12+s*(.02+.1*q),f1=.12*(1-q)+s*(1.12-.5*q+.12*rnd()),h1=1.5-.3*q+rnd()*.12,l=.1+.07*rnd(),p1=rnd()*6;tuft(u=>on(mix2(a,h1,u**1.25),mix2(f0,f1,sin(u*PI/2)**1.5)+.07*sin(u*6+p1)*u,1.03+l*sin(PI*min(1,.14+u*.8))),.0115*(.8+rnd()*.4),{N:12})}
     }
     if(cut==='sport'){                                                 // 스포츠머리: 짧고 촘촘하게, 앞은 살짝 세운다
-      for(let q=0;q<11;q++){const th=1.04-q*.097,n=Math.round(6.28*sin(th)/.125);for(let i=0;i<n;i++){const f=(i+rnd()*.8)/n*2*PI-PI,up=max(0,1-abs(f)),a=th+rnd()*.07,s=(rnd()-.5)*.22;tuft(u=>on(a+(.27-.1*up)*u,f+s*u,.968+(.035+.03*up)*sin(PI*(.1+.62*u))),.0072,{N:6,flat:.6,fat:.3,gloss:.5,glow:.8})}}
+      for(let q=0;q<10;q++){const th=1.04-q*.097,n=Math.round(6.28*sin(th)/.125);for(let i=0;i<n;i++){const f=(i+rnd()*.8)/n*2*PI-PI,up=max(0,1-abs(f)),a=th+rnd()*.07,s=(rnd()-.5)*.22;tuft(u=>on(a+(.27-.1*up)*u,f+s*u,.968+(.035+.03*up)*sin(PI*(.1+.62*u))),.0072,{N:6,flat:.6,fat:.3,gloss:.5,glow:.8})}}
     }
     // 뒤로 늘어지는 머리. L은 길이, 3등신은 몸이 짧아 줄인다
     const short=look==='sd'?.6:1
     const fall=(L,curl,n)=>{
       const wave=(v,a,u)=>{const k=1+.018*sin(a*21+1.5*sin(a*3))+.01*sin(a*47);return [v[0]*k,-.009+(v[1]+.009)*k,v[2]-(u<.12?.012*abs(sin(a*9)):0)]},m=-.05-(L-.05)*.5
-      loft(head,[[-L,.083,.09,-.012],[-L+.012,.098,.106,-.012],[m,.106,.115,-.011],[-.05,.107,.119,-.01],[.01,.103,.119,-.009],[.05,.09,.108,-.009]],hair,{from:PI*.87,to:PI*2.13,seg:110,rows:22,warp:wave})
+      loft(head,[[-L-.004,.088,.096,-.012],[-L+.008,.107,.116,-.012],[m,.116,.126,-.011],[-.05,.117,.13,-.01],[.01,.113,.13,-.009],[.05,.1,.119,-.009]],hair,{from:PI*.87,to:PI*2.13,seg:110,rows:22,warp:wave})
       loft(head,[[-L+.002,.078,.084,-.012],[m,.094,.1,-.011],[0,.094,.1,-.009]],mat(0x120e0f,.9),{from:PI*.87,to:PI*2.13,seg:50,rows:10})
-      for(let i=0;i<n;i++){const a=PI*(.9+1.2*(i+.3*rnd())/(n-1)),l=L*(1.0+.08*rnd()),k=.99+.11*rnd(),p2=rnd()*6;tuft(u=>{const z=.1-(l+.1)*u,o=sqrt(1-min(.99,max(0,z)/.137)**2)*(k+curl*max(0,u-.7)**2*8+.012*sin(u*6+p2));return [.106*o*cos(a+.05*sin(u*5+p2)),-.01+.119*o*sin(a+.05*sin(u*5+p2)),z]},.0078*(.75+rnd()*.6),{N:12,M:5,flat:.6,fat:.35,gloss:.3,glow:.9})}
+      for(let i=0;i<n;i++){const a=PI*(.9+1.2*(i+.3*rnd())/(n-1)),l=L*(1.0+.08*rnd()),k=.99+.11*rnd(),p2=rnd()*6;tuft(u=>{const z=.1-(l+.1)*u,o=sqrt(1-min(.99,max(0,z)/.137)**2)*(k+curl*max(0,u-.7)**2*8+.012*sin(u*6+p2));return [.106*o*cos(a+.05*sin(u*5+p2)),-.01+.119*o*sin(a+.05*sin(u*5+p2)),z]},.0078*(.75+rnd()*.6),{N:12,flat:.6,fat:.35,gloss:.3,glow:.9})}
     }
     // 앞머리에서 볼 옆으로 흘러내리는 다발
-    const frame=(end,curl)=>{for(const s of [-1,1])for(let i=0;i<30;i++){const q=i/30,a=.08+q*.62+rnd()*.05,h1=end-.42*q+.1*rnd(),f1=.86+.32*(1-q)+.14*rnd(),l=.05+.075*rnd();tuft(u=>{const e=on(mix2(a,h1,u**1.12),s*mix2(.015+.05*q,f1,sin(u*PI/2)**1.55),1.03+l*sin(PI*min(1,.14+u*.8))),d=max(0,u-.72)/.28;return [e[0]+s*d*d*curl,e[1]-.004*d,e[2]]},.0088*(.75+rnd()*.5),{N:14,M:5,flat:.55,gloss:.45})}}
+    const frame=(end,curl)=>{for(const s of [-1,1])for(let i=0;i<30;i++){const q=i/30,a=.08+q*.62+rnd()*.05,h1=end-.42*q+.1*rnd(),f1=.86+.32*(1-q)+.14*rnd(),l=.05+.075*rnd();tuft(u=>{const e=on(mix2(a,h1,u**1.12),s*mix2(.015+.05*q,f1,sin(u*PI/2)**1.55),1.03+l*sin(PI*min(1,.14+u*.8))),d=max(0,u-.72)/.28;return [e[0]+s*d*d*curl,e[1]-.004*d,e[2]]},.0088*(.75+rnd()*.5),{N:14,flat:.55,gloss:.45})}}
     if(cut==='layer'){fall(.2*(short<1?.85:1),.16,120);frame(2.0,.012)
       for(const s of [-1,1])for(let i=0;i<3;i++)tuft(u=>[s*(.094+.012*sin(u*PI)+.016*u*u-i*.002),.042-.014*i+.012*u,.02-(.15+.035*i)*u],.0125,{N:12,flat:.55,fat:.3,gloss:.3,glow:1})}
-    const wisps=n=>{const full=cut==='bob';for(let i=0;i<n;i++){const f=-.82+1.64*(i+rnd())/n,e=(full?1.46:1.36)+.12*rnd()+.16*abs(f)**2,a=.12+.45*rnd(),k=.045+.055*rnd(),b=(rnd()-.5)*.12;tuft(u=>on(mix2(a,e,u),f*(.6+.42*u)+b*u*u,1.02+k*sin(PI*min(1,.2+u*.72))),.0068+.0035*rnd(),{N:10,M:5,flat:.5,fat:.35,gloss:.45})}}
+    const wisps=n=>{const full=cut==='bob';for(let i=0;i<n;i++){const f=-.82+1.64*(i+rnd())/n,e=(full?1.46:1.36)+.12*rnd()+.16*abs(f)**2,a=(cut==='pony'?.4:.12)+.45*rnd()*(cut==='pony'?.5:1),k=(.045+.055*rnd())*(cut==='pony'?.45:1),b=(rnd()-.5)*.12;tuft(u=>on(mix2(a,e,u),f*(.6+.42*u)+b*u*u,(cut==='pony'?.985+.035*min(1,u*3):1.02)+k*sin(PI*min(1,.2+u*.72))),.0068+.0035*rnd(),{N:10,flat:.5,fat:.35,gloss:.45})}}
     if(cut==='long'){fall(.36*short,.05,130);wisps(44)
       for(const s of [-1,1])for(let i=0;i<3;i++)tuft(u=>[s*(.092+.008*sin(u*PI)-i*.002-.012*u),.036-.012*i+.05*u,.03-(.29+.02*i)*short*u],.0125,{N:14,flat:.55,fat:.3,gloss:.25,glow:1})}
-    if(cut==='pony'){wisps(44);const P=[0,-.128,.062]
+    if(cut==='pony'){wisps(52);const P=[0,-.128,.062]
       ball(head,0x7d1f2c,0,P[1]+.004,P[2]+.002,.021,.013,.021)
-      for(let i=0;i<64;i++){const a=i*2.4,q=.031*Math.sqrt(i/64),l=(.25+.05*rnd())*(short<1?.72:1);tuft(u=>{const w=sin(PI*min(1,.1+u*.75));return [q*cos(a)*(1+1.1*w)+.008*sin(u*5+a),P[1]-.058*sin(min(1,u*2.6)*PI/2)+.018*u*u+q*sin(a)*(1+w),P[2]+q*sin(a)*.6+.03*sin(PI*min(1,u*3.2))-l*u**1.35]},.0082*(.8+rnd()*.5),{N:14,M:5,flat:.7,fat:.35,gloss:.3})}
-      for(const s of [-1,1])tuft(u=>[s*(.09+.006*sin(u*5)),.034+.006*u,.03-.12*u],.0065,{N:9,fat:.3})
-      for(const [n,from,k] of [[130,.45,1.025],[90,.2,1.045]])for(let i=0;i<n;i++){const f=(i+rnd())/n*2*PI-PI,F=abs(f);if(F<from)continue;const h=k+.03*rnd(),b=on(F<.95?.3+.5*rnd():min(1.95,edge(F)-.02-.35*rnd()*rnd()),f,1),c=[P[0],P[1]+.012,P[2]];tuft(u=>{const m=b.map((e,q)=>mix2(e,c[q],u)),d=[m[0]/.1005,(m[1]+.009)/.1175,(m[2]-.006)/.132],l=Math.hypot(...d)||1,g=1.01+(h-1.01)*sin(PI*min(1,.15+u*.7));return [d[0]/l*.1005*g,-.009+d[1]/l*.1175*g,.006+d[2]/l*.132*g]},.0078*(.75+rnd()*.5),{N:9,M:5,flat:.45,fat:.35})}}
+      for(let i=0;i<64;i++){const a=i*2.4,q=.031*Math.sqrt(i/64),l=(.25+.05*rnd())*(short<1?.72:1);tuft(u=>{const w=sin(PI*min(1,.1+u*.75));return [q*cos(a)*(1+1.1*w)+.008*sin(u*5+a),P[1]-.058*sin(min(1,u*2.6)*PI/2)+.018*u*u+q*sin(a)*(1+w),P[2]+q*sin(a)*.6+.03*sin(PI*min(1,u*3.2))-l*u**1.35]},.0082*(.8+rnd()*.5),{N:14,flat:.7,fat:.35,gloss:.3})}
+      for(const s of [-1,1])tuft(u=>[s*(.09+.006*sin(u*5)),.034+.006*u,.03-.12*u],.005,{N:9,fat:.3,keep:true})
+      for(const [n,from,k] of [[110,0,1.0],[70,0,1.02]])for(let i=0;i<n;i++){const f=(i+rnd())/n*2*PI-PI,F=abs(f);if(F<from)continue;const h=k+.03*rnd(),s0=max(0,min(1,(F-.35)/.7)),b=on(mix2(.62+.25*rnd(),min(1.95,edge(F)-.02-.35*rnd()*rnd()),s0*s0*(3-2*s0)),f,1),c=[P[0],P[1]+.012,P[2]];tuft(u=>{const m=b.map((e,q)=>mix2(e,c[q],u)),d=[m[0]/.1005,(m[1]+.009)/.1175,(m[2]-.006)/.132],l=Math.hypot(...d)||1,g=1.01+(h-1.01)*sin(PI*min(1,.15+u*.7));return [d[0]/l*.1005*g,-.009+d[1]/l*.1175*g,.006+d[2]/l*.132*g]},.0078*(.75+rnd()*.5),{N:9,flat:.45,fat:.35,keep:true})}}
     if(cut==='bob'){fall(.158,-.05,120);wisps(56)}
     if(pos.length){const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(pos,3));o.setAttribute('color',new T.Float32BufferAttribute(ink,3));o.setIndex(idx);o.computeVertexNormals();put(head,o,shine)}
     
