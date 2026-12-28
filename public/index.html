@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>구산고 3D 교실</title>
+<meta name="description" content="구산고등학교 코어 동아리가 만든 특별실 3D 소스">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+<symbol id="pad" viewBox="0 0 32 24">
+<path fill="#10264c" d="M6 1h6v2h8V1h6v2h2v3h2v6h2v9h-2v2h-6v-2h-2v-2h-2v-2h-8v2h-2v2H8v2H2v-2H0v-9h2V6h2V3h2z"/>
+<path fill="#4386ff" d="M6 3h5v2h10V3h5v3h2v6h2v9h-6v-2h-2v-2h-2v-2h-8v2h-2v2H8v2H2v-9h2V6h2z"/>
+<path fill="#2e59c0" d="M2 17h6v-2h2v-2h12v2h2v2h6v4h-6v-2h-2v-2h-2v-2h-8v2h-2v2H8v2H2z"/>
+<path fill="#92d6ff" d="M6 3h5v2H6zm15 0h5v2h-5zM4 6h2v5H4z"/>
+<path fill="#f8fbff" d="M8 7h3v2h2v3h-2v2H8v-2H6V9h2z"/>
+<path fill="#ffdf44" d="M23 7h3v3h-3z"/><path fill="#ff767a" d="M19 11h3v3h-3z"/>
+</symbol>
+<symbol id="star" viewBox="0 0 13 13"><path fill="currentColor" d="M5 0h3v3h2v2h3v3h-3v2H8v3H5v-3H3V8H0V5h3V3h2z"/><path fill="#fffaca" d="M5 4h3v5H5z"/></symbol>
+<symbol id="map" viewBox="0 0 32 30">
+<path fill="#10264b" d="M0 8h4V6h5V4h3v2h5v2h4V6h5V4h5v22h-5v2h-5v2h-4v-2h-5v-2H9v2H4v2H0z"/>
+<path fill="#ffe89c" d="M2 10h3V8h5v16H7v2H2zm19 0h5V8h3v16h-4v2h-4z"/>
+<path fill="#f6c967" d="M10 8h4v2h5v17h-3v-2h-6z"/>
+<path fill="#5abe91" d="M2 16h3v-3h5v6H6v2H2zm19 4h4v-3h4v5h-5v2h-3z"/>
+<path fill="#172747" d="M13 0h8v2h3v3h2v6h-2v3h-2v3h-2v3h-2v2h-2v-2h-2v-3h-2v-3h-2v-3H8V5h2V2h3z"/>
+<path fill="#ff5958" d="M13 2h8v2h2v2h1v4h-2v3h-2v3h-2v2h-2v-2h-2v-3h-2v-3h-2V6h1V4h2z"/>
+<path fill="white" d="M15 5h4v2h1v3h-2v1h-3v-1h-1V7h1z"/>
+</symbol>
+<symbol id="play-mark" viewBox="0 0 18 20"><path fill="currentColor" d="M1 0h4v2h3v2h3v2h3v2h3v4h-3v2h-3v2H8v2H5v2H1z"/></symbol>
+<symbol id="book" viewBox="0 0 24 20">
+<path fill="#13274a" d="M2 0h8v2h4V0h8v2h2v16h-9v2H9v-2H0V2h2z"/>
+<path fill="#8abff9" d="M2 3h8v2h4V3h8v13h-8v2h-4v-2H2z"/>
+<path fill="white" d="M3 2h6v2h2v11H9v-2H3zm12 0h6v11h-6v2h-2V4h2z"/><path fill="#386fca" d="M4 6h5v2H4zm0 4h4v1H4zm11-4h5v2h-5zm0 4h4v1h-4z"/>
+</symbol>
+<symbol id="share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2"><path d="m8 10 8-4m-8 8 8 4"/><circle cx="5.5" cy="12" r="3.1"/><circle cx="18.5" cy="4.8" r="3.1"/><circle cx="18.5" cy="19.2" r="3.1"/></g></symbol>
+<symbol id="arrow" viewBox="0 0 20 20"><path fill="currentColor" d="M9 2h3v2h2v2h2v2h2v4h-2v2h-2v2h-2v2H9v-3h2v-2h2v-2H2V9h11V7h-2V5H9z"/></symbol>
+<symbol id="close" viewBox="0 0 20 20"><path fill="none" stroke="currentColor" stroke-width="2.5" d="m4 4 12 12M4 16 16 4"/></symbol>
+</defs></svg>
+<div id="site">
+<header id="home"><div class="wrap head">
+<a class="brand pixel" href="#home"><svg><use href="#pad"/></svg>구산고 3D 교실</a>
+<nav aria-label="주 메뉴" id="nav"><a href="#spaces">특별실 소스</a><a href="exterior.html">학교 전경</a><button data-dialog="guide">조작법</button></nav>
+</div></header>
+<main>
+<section class="hero" aria-labelledby="title">
+<canvas id="school" aria-label="구산고등학교 전경 3D"></canvas>
+<div class="wrap banner"><div class="hero-copy">
+<h1 class="pixel" id="title"><span data-copy="구산고">구산고</span> <span data-copy="3D 교실">3D 교실</span></h1>
+<p>특별실 15곳의 3D 소스를 받아 직접 고쳐 보세요.</p>
+<div class="start"><a class="game-btn pixel" href="#spaces">소스 고르기</a>
+<a class="game-btn pixel secondary" href="download/exterior.zip" download>학교 전경 받기</a></div>
+</div></div>
+</section>
+<section id="spaces" class="wrap" aria-labelledby="roomsTitle">
+<div class="heading"><div class="head-left"><svg><use href="#map"/></svg><h2 class="pixel" id="roomsTitle">특별실 소스</h2><output id="num">15</output></div>
+<div class="filters" aria-label="공간 종류" role="group"><button aria-pressed="true">전체</button><button aria-pressed="false">학습</button><button aria-pressed="false">예술</button><button aria-pressed="false">체육</button><button aria-pressed="false">생활</button></div></div>
+<div class="grid" id="places">
+<article class="card" data-type="학습"><a class="art" href="room/classroom.html"><img src="img/classroom.jpg" alt="교실 3D 화면" loading="lazy" width="640" height="360"></a>
+<div class="card-copy"><h3 class="card-top">교실</h3><p class="card-desc">색 분필로 칠판에 그림 그리기</p><p class="size">9.5 × 8.1 m</p>
+<div class="acts"><a href="room/classroom.html">둘러보기</a><a class="get" href="download/classroom.zip" download>소스 받기 <small>499KB</small></a></div></div></article>
+<article class="card" data-type="학습"><a class="art" href="room/science_lab.html"><img src="img/science_lab.jpg" alt="과학실 3D 화면" loading="lazy" width="640" height="360"></a>
+<div class="card-copy"><h3 class="card-top">과학실</h3><p class="card-desc">빛의 삼원색으로 색 만들기</p><p class="size">8 × 12.51 × 2.6 m</p>
+<div class="acts"><a href="room/science_lab.html">둘러보기</a><a class="get" href="download/science_lab.zip" download>소스 받기 <small>214KB</small></a></div></div></article>
+<article class="card" data-type="학습"><a class="art" href="room/computer_lab.html"><img src="img/computer_lab.jpg" alt="컴퓨터실 3D 화면" loading="lazy" width="640" height="360"></a>
+<div class="card-copy"><h3 class="card-top">컴퓨터실</h3><p class="card-desc">코딩으로 로봇 미로 탈출하기</p><p class="size">8.1 × 12.2 × 2.65 m</p>
+<div class="acts"><a href="room/computer_lab.html">둘러보기</a><a class="get" href="download/computer_lab.zip" download>소스 받기 <small>218KB</small></a></div></div></article>
+<article class="card" data-type="학습"><a class="art" href="room/tech_lab.html"><img src="img/tech_lab.jpg" alt="기술·가정실 3D 화면" loading="lazy" width="640" height="360"></a>
+<div class="card-copy"><h3 class="card-top">기술·가정실</h3><p class="card-desc">풍력 발전기 조립하고 실험하기</p><p class="size">7.93 × 12.42 × 2.7 m</p>
+<div class="acts"><a href="room/tech_lab.html">둘러보기</a><a class="get" href="download/tech_lab.zip" download>소스 받기 <small>214KB</small></a></div></div></article>
+<article class="card" data-type="학습"><a class="art" href="room/auditorium.html"><img src="img/auditorium.jpg" alt="시청각실 3D 화면" loading="lazy" width="640" height="360"></a>
+<div class="card-copy"><h3 class="card-top">시청각실</h3><p class="card-desc">내 발표 자료 스크린에 띄우기</p><p class="size">14.62 × 10.26 × 3.2 m</p>
+<div class="acts"><a href="room/auditorium.html">둘러보기</a><a class="get" href="download/auditorium.zip" download>소스 받기 <small>245KB</small></a></div></div></article>
+<article class="card" data-type="학습"><a class="art" href="room/studyroom.html"><img src="img/studyroom.jpg" alt="자습실 3D 화면" loading="lazy" width="640" height="360"></a>
+<div class="card-copy"><h3 class="card-top">자습실</h3><p class="card-desc">할 일을 정하고 타이머 시작하기</p><p class="size">14.6 × 5.13 × 3.7 m</p>
+<div class="acts"><a href="room/studyroom.html">둘러보기</a><a class="get" href="download/studyroom.zip" download>소스 받기 <small>216KB</small></a></div></div></article>
+<article class="card" data-type="예술"><a class="art" href="room/music_room.html"><img src="img/music_room.jpg" alt="음악실 3D 화면" loading="lazy" width="640" height="360"></a>
+<div class="card-copy"><h3 class="card-top">음악실</h3><p class="card-desc">피아노와 드럼 연주 녹음하기</p><p class="size">7.53 × 15.59 × 2.72 m</p>
+<div class="acts"><a href="room/music_room.html">둘러보기</a><a class="get" href="download/music_room.zip" download>소스 받기 <small>240KB</small></a></div></div></article>
+<article class="card" data-type="예술"><a class="art" href="room/art_room.html"><img src="img/art_room.jpg" alt="미술실 3D 화면" loading="lazy" width="640" height="360"></a>
+<div class="card-copy"><h3 class="card-top">미술실</h3><p class="card-desc">픽셀 그림 그려서 전시하기</p><p class="size">9.53 × 13 × 2.9 m</p>
+<div class="acts"><a href="room/art_room.html">둘러보기</a><a class="get" href="download/art_room.zip" download>소스 받기 <small>212KB</small></a></div></div></article>
+<article class="card" data-type="예술"><a class="art" href="room/broadcast_room.html"><img src="img/broadcast_room.jpg" alt="방송실 3D 화면" loading="lazy" width="640" height="360"></a>
+<div class="card-copy"><h3 class="card-top">방송실</h3><p class="card-desc">대본을 쓰고 아나운서 체험하기</p><p class="size">7.92 × 7.85 × 2.64 m</p>
+<div class="acts"><a href="room/broadcast_room.html">둘러보기</a><a class="get" href="download/broadcast_room.zip" download>소스 받기 <small>229KB</small></a></div></div></article>
+<article class="card" data-type="체육"><a class="art" href="room/gymnasium.html"><img src="img/gymnasium.jpg" alt="체육관 3D 화면" loading="lazy" width="640" height="360"></a>
+<div class="card-copy"><h3 class="card-top">체육관</h3><p class="card-desc">5슛 챌린지와 제자리멀리뛰기</p><p class="size">23.9 × 38.83 × 10 m</p>
+<div class="acts"><a href="room/gymnasium.html">둘러보기</a><a class="get" href="download/gymnasium.zip" download>소스 받기 <small>287KB</small></a></div></div></article>
+<article class="card" data-type="체육"><a class="art" href="room/sports_courts.html"><img src="img/sports_courts.jpg" alt="풋살장 · 휴식공간 · 농구장 3D 화면" loading="lazy" width="640" height="360"></a>
+<div class="card-copy"><h3 class="card-top">풋살장 · 휴식공간 · 농구장</h3><p class="card-desc">페널티킥 차고 농구 즐기기</p><p class="size">38.02 × 29 × 8 m</p>
+<div class="acts"><a href="room/sports_courts.html">둘러보기</a><a class="get" href="download/sports_courts.zip" download>소스 받기 <small>238KB</small></a></div></div></article>
+<article class="card" data-type="생활"><a class="art" href="room/cafeteria.html"><img src="img/cafeteria.jpg" alt="급식실 3D 화면" loading="lazy" width="640" height="360"></a>
+<div class="card-copy"><h3 class="card-top">급식실</h3><p class="card-desc">식판에 급식을 담아 식사하기</p><p class="size">15.8 × 38.7 × 2.8 m</p>
+<div class="acts"><a href="room/cafeteria.html">둘러보기</a><a class="get" href="download/cafeteria.zip" download>소스 받기 <small>230KB</small></a></div></div></article>
+<article class="card" data-type="생활"><a class="art" href="room/clinic.html"><img src="img/clinic.jpg" alt="보건실 3D 화면" loading="lazy" width="640" height="360"></a>
+<div class="card-copy"><h3 class="card-top">보건실</h3><p class="card-desc">시력표 방향 맞히기 게임</p><p class="size">8.3 × 8.03 m</p>
+<div class="acts"><a href="room/clinic.html">둘러보기</a><a class="get" href="download/clinic.zip" download>소스 받기 <small>485KB</small></a></div></div></article>
+<article class="card" data-type="생활"><a class="art" href="room/shoe_lockers.html"><img src="img/shoe_lockers.jpg" alt="신발장 3D 화면" loading="lazy" width="640" height="360"></a>
+<div class="card-copy"><h3 class="card-top">신발장</h3><p class="card-desc">운동화 골라 신고 학교 탐험하기</p><p class="size">32.372 × 18.2 × 4.6 m</p>
+<div class="acts"><a href="room/shoe_lockers.html">둘러보기</a><a class="get" href="download/shoe_lockers.zip" download>소스 받기 <small>291KB</small></a></div></div></article>
+<article class="card" data-type="생활"><a class="art" href="room/vending_room.html"><img src="img/vending_room.jpg" alt="자판기 공간 3D 화면" loading="lazy" width="640" height="360"></a>
+<div class="card-copy"><h3 class="card-top">자판기 공간</h3><p class="card-desc">과일을 섞어 나만의 주스 만들기</p><p class="size">6.23 × 5.26 × 2.625 m</p>
+<div class="acts"><a href="room/vending_room.html">둘러보기</a><a class="get" href="download/vending_room.zip" download>소스 받기 <small>210KB</small></a></div></div></article>
+</div>
+<p class="all"><a class="game-btn pixel" href="download/gusan-3d-all.zip" download>모두 한 번에 받기 (4.1MB)</a></p>
+</section>
+</main>
+<footer><div class="wrap"><span>구산고등학교 코어 동아리</span><a href="#home">맨 위로 ↑</a></div></footer>
+</div>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="dialog-head"><h2 class="pixel" id="guideTitle">조작법</h2><button class="close" aria-label="닫기"><svg><use href="#close"/></svg></button></div>
+<dl><dt>이동</dt><dd><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, 달리기는 <kbd>Shift</kbd></dd>
+<dt>시선</dt><dd>마우스로 끌기 또는 방향키, 확대는 휠</dd>
+<dt>행동</dt><dd><kbd>E</kbd> 집기·놓기, <kbd>Z</kbd> 체험 활동, <kbd>Space</kbd> 점프</dd>
+<dt>시점</dt><dd><kbd>1</kbd> 눈높이 <kbd>2</kbd> 따라가기 <kbd>3</kbd> 전체 <kbd>4</kbd> 평면</dd>
+<dt>휴대폰</dt><dd>왼쪽 아래 원을 밀어 걷고 화면을 끌어 둘러봅니다.</dd></dl>
+</dialog>
+<script src="js/three.min.js"></script>
+<script src="js/exterior-map.js"></script>
+<script src="js/exterior.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
