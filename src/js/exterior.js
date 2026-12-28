@@ -43,7 +43,7 @@ const wooded=(x,y)=>{const r=metres(x,y)-zero;return r>7||(y<1290&&x<2300)||(y<-
 
 g.GusanExterior=function(canvas,{hero=false}={}){
   const T=g.THREE,phone=min(screen.width,screen.height)<700
-  const ren=new T.WebGLRenderer({canvas,antialias:true})
+  const ren=new T.WebGLRenderer({canvas,antialias:true,stencil:true})
   ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(34,1,2,40000);cam.up.set(0,0,1)
   scene.fog=new T.Fog(0xc4dcea,3200,15000)
@@ -89,7 +89,7 @@ g.GusanExterior=function(canvas,{hero=false}={}){
       }
     };return s
   }
-  const S=sheet(),G=sheet(),C=sheet(),V=sheet()      // 학교, 학교 바닥, 주변 건물, 비쳐 보이는 건물
+  const S=sheet(),G=sheet(),C=sheet()      // 학교, 학교 바닥, 주변 건물
   function decal(a,b,d,e,w,h,paint){       // 그림을 붙인 네모
     const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h)
     const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8
@@ -364,7 +364,16 @@ g.GusanExterior=function(canvas,{hero=false}={}){
   }
   // 학생들
   const kid=random(5);for(let i=0;i<22;i++){const f=i<15,x=f?1830+kid()*330:1480+kid()*290,y=f?250+kid()*500:1225+kid()*50,z=f?L1:0;if(!f&&x<1735&&y<b.s+8)continue;S.box(x-1.8,x+1.8,y-1.3,y+1.3,z,z+6.4,'#20232f');S.box(x-2.4,x+2.4,y-1.5,y+1.5,z+6.4,z+11,'#20232f',i%2?'#b4d62a':'#1f55d8');S.box(x-2.5,x+2.5,y-1.6,y+1.6,z+9.6,z+10.6,i%2?'#b4d62a':'#1f55d8');S.box(x-1.3,x+1.3,y-1.3,y+1.3,z+11,z+13.6,'#e9bd98','#1d1816')}
-  S.mesh(true);G.mesh(true)
+  // 학교가 보이는 픽셀을 표시한다. 주변 물체는 표시 밖에서만 그린다.
+  const markSchool={stencilWrite:true,stencilRef:1,stencilZPass:T.ReplaceStencilOp}
+  const outsideSchool={stencilWrite:true,stencilWriteMask:0,stencilRef:0,stencilFunc:T.EqualStencilFunc}
+  Object.assign(panel,markSchool)
+  S.mesh(true,markSchool);G.mesh(true,{...markSchool,stencilRef:2})
+  function scenery(m){
+    m.renderOrder=2
+    Object.assign(m.material,outsideSchool)
+    return m
+  }
 
   // 초록 울타리
   const net=[],bars=[]
@@ -380,7 +389,7 @@ g.GusanExterior=function(canvas,{hero=false}={}){
   const map=g.GusanMap.osm.map(l=>{const [a,c]=l.split('|'),t={},v=c.split(',').map(Number),p=[];for(const e of a.split(';')){const [k,q]=e.split('=');if(key[k])t[key[k]]=q}for(let i=0;i<v.length;i+=2)p.push([v[i],v[i+1]]);return {t,p}})
   const wide={primary:250,secondary:210,tertiary:140,secondary_link:90,tertiary_link:80,residential:80,unclassified:70,living_street:60,service:48}
   const roads=map.filter(({t})=>wide[t.road]&&t.tunnel!=='yes').sort((a,e)=>wide[a.t.road]-wide[e.t.road]),houses=map.filter(({t,p})=>t.building&&t.building!=='train_station'&&p.length>2&&!inside(...p[0]))
-  const A0=-4500,AS=12000,block=p=>hero&&p.every(([x,y])=>x>-2600&&x<3900&&y>1480&&y<4600)      // 대문에서는 길 건너 아파트가 학교를 가리지 않게 비쳐 보이게 그린다
+  const A0=-4500,AS=12000
   function draw2d(size,work){const c=document.createElement('canvas');c.width=c.height=size;const p=c.getContext('2d',{willReadFrequently:size<1000});p.scale(size/AS,size/AS);p.translate(-A0,-A0);p.lineJoin=p.lineCap='round';work(p);return c}
   const path=(p,q)=>{p.beginPath();q.forEach(e=>p.lineTo(...e))}
   const shift=(p,o)=>p.map((a,i)=>{const e=p[min(i+1,p.length-1)],c=p[max(i-1,0)],u=e[0]-c[0],v=e[1]-c[1],l=hypot(u,v)||1;return [a[0]-v/l*o,a[1]+u/l*o]})
@@ -414,33 +423,40 @@ g.GusanExterior=function(canvas,{hero=false}={}){
     const e=from(p);e.setIndex(idx);scene.add(new T.Mesh(e,new T.MeshBasicMaterial({color:0x5f8a78,side:T.DoubleSide})))
   }
   // 주변 건물
-  const hr=random(9)
+  const hr=random(9),outline=[]
+  // 외벽과 지붕 테두리만 남기고 창문과 내부 삼각형은 제외한다.
+  function trace(p,z0,z1){
+    p.forEach(([x,y],i)=>{
+      const [u,v]=p[(i+1)%p.length]
+      outline.push(X(x),Y(y),z0,X(x),Y(y),z1,X(x),Y(y),z1,X(u),Y(v),z1)
+    })
+  }
   for(const {t,p} of houses){
-    const D=block(p)?V:C
     const apt=t.building==='apartments',m=p.reduce((a,e)=>[a[0]+e[0]/p.length,a[1]+e[1]/p.length],[0,0]),lh=apt&&m[0]>-1700&&m[0]<2400&&m[1]>1550&&m[1]<3800
     const lv=parseInt(t.levels)||(apt?15:{school:4,kindergarten:2,commercial:4}[t.building]||2),fh=apt?.75*F:.95*F,z0=min(...p.map(q=>land(...q)))-4,z1=z0+5+lv*fh
+    trace(p,z0,z1)
     const wallc=apt?(lh?'#f0eeea':'#e4e2dc'):['#e8e2d6','#d9d2c4','#e2ddd3','#d6d9de'][floor(hr()*4)],q=p.map(e=>new T.Vector2(e[0],e[1]));if(T.ShapeUtils.area(q)>0)q.reverse()
     for(let i=0;i<q.length;i++){
-      const a=q[i],e=q[(i+1)%q.length],l=hypot(e.x-a.x,e.y-a.y);D.quad([X(a.x),Y(a.y),z0],[X(e.x),Y(e.y),z0],[X(e.x),Y(e.y),z1],[X(a.x),Y(a.y),z1],wallc);if(l<(apt?170:40))continue
+      const a=q[i],e=q[(i+1)%q.length],l=hypot(e.x-a.x,e.y-a.y);C.quad([X(a.x),Y(a.y),z0],[X(e.x),Y(e.y),z0],[X(e.x),Y(e.y),z1],[X(a.x),Y(a.y),z1],wallc);if(l<(apt?170:40))continue
       const u=(e.y-a.y)/l*1.2,v=-(e.x-a.x)/l*1.2,at=(s,z,o)=>[X(mix(a.x,e.x,s))-u*o,Y(mix(a.y,e.y,s))+v*o,z]
-      for(let k=0;k<lv;k++){const z=z0+5+k*fh+fh*.3;const n=lh?max(2,round(l/75)):1,g=n>1?.1:0;for(const o of [1,-1])for(let j=0;j<n;j++){const u0=.04+.92*(j+g)/n,u1=.04+.92*(j+1-g)/n;D.quad(at(u0,z,o),at(u1,z,o),at(u1,z+fh*.45,o),at(u0,z+fh*.45,o),'#8aa2b2')}}
+      for(let k=0;k<lv;k++){const z=z0+5+k*fh+fh*.3;const n=lh?max(2,round(l/75)):1,g=n>1?.1:0;for(const o of [1,-1])for(let j=0;j<n;j++){const u0=.04+.92*(j+g)/n,u1=.04+.92*(j+1-g)/n;C.quad(at(u0,z,o),at(u1,z,o),at(u1,z+fh*.45,o),at(u0,z+fh*.45,o),'#8aa2b2')}}
     }
-    D.flat(q.map(e=>[e.x,e.y]),z1,lh?'#c14a40':apt?'#cfcdc8':['#6f8fb0','#a7a49c','#7f8c99','#b8b2a6'][floor(hr()*4)])
+    C.flat(q.map(e=>[e.x,e.y]),z1,lh?'#c14a40':apt?'#cfcdc8':['#6f8fb0','#a7a49c','#7f8c99','#b8b2a6'][floor(hr()*4)])
     if(lh&&q.length===4){const w=hypot(q[1].x-q[0].x,q[1].y-q[0].y)>hypot(q[2].x-q[1].x,q[2].y-q[1].y)?q:[...q.slice(1),q[0]],at=(s,v)=>[mix(mix(w[0].x,w[1].x,s),mix(w[3].x,w[2].x,s),v),mix(mix(w[0].y,w[1].y,s),mix(w[3].y,w[2].y,s),v)]
-      for(const s of [.2,.62]){const c=[at(s,.25),at(s+.16,.25),at(s+.16,.75),at(s,.75)];c.forEach((a,i)=>{const e=c[(i+1)%4];D.quad([X(a[0]),Y(a[1]),z1],[X(e[0]),Y(e[1]),z1],[X(e[0]),Y(e[1]),z1+42],[X(a[0]),Y(a[1]),z1+42],'#efede8')});D.flat(c,z1+42,'#e4e2dd')}}
+      for(const s of [.2,.62]){const c=[at(s,.25),at(s+.16,.25),at(s+.16,.75),at(s,.75)];c.forEach((a,i)=>{const e=c[(i+1)%4];C.quad([X(a[0]),Y(a[1]),z1],[X(e[0]),Y(e[1]),z1],[X(e[0]),Y(e[1]),z1+42],[X(a[0]),Y(a[1]),z1+42],'#efede8')});C.flat(c,z1+42,'#e4e2dd')}}
   }
-  for(const [x0,x1,y0,y1,h] of [[2390,2560,130,245,30],[2400,2530,275,375,26],[2410,2560,780,900,28],[2430,2560,1010,1130,26],[2425,2550,420,520,24]]){const z=land((x0+x1)/2,(y0+y1)/2);C.box(x0,x1,y0,y1,z-20,z+h,'#e9e6e0','#4d86c4')}
+  for(const [x0,x1,y0,y1,h] of [[2390,2560,130,245,30],[2400,2530,275,375,26],[2410,2560,780,900,28],[2430,2560,1010,1130,26],[2425,2550,420,520,24]]){const z=land((x0+x1)/2,(y0+y1)/2);trace(rect(x0,y0,x1,y1),z-20,z+h);C.box(x0,x1,y0,y1,z-20,z+h,'#e9e6e0','#4d86c4')}
   for(const {t,p} of map)if(t.rail)for(let i=0;i+1<p.length;i++){const [a,e]=[p[i],p[i+1]],l=hypot(e[0]-a[0],e[1]-a[1]),u=-(e[1]-a[1])/l*52,v=(e[0]-a[0])/l*52,z=70;for(const s of [1,-1])C.quad([X(a[0]+u*s),Y(a[1]+v*s),z-14],[X(e[0]+u*s),Y(e[1]+v*s),z-14],[X(e[0]+u*s),Y(e[1]+v*s),z],[X(a[0]+u*s),Y(a[1]+v*s),z],'#c7cbd1');C.flat([[a[0]+u,a[1]+v],[e[0]+u,e[1]+v],[e[0]-u,e[1]-v],[a[0]-u,a[1]-v]],z,'#dadde2')
     for(let k=0;k<l;k+=260){const x=mix(a[0],e[0],k/l),y=mix(a[1],e[1],k/l);C.box(x-12,x+12,y-12,y+12,-120,z-14,'#aeb4bc',null)}}
   // 가야로 가운데 방음벽
   const gaya=roads.filter(r=>r.t.name==='가야로').map(r=>r.p).sort((a,e)=>e.length-a.length).find(p=>p.some(q=>q[0]>400&&q[0]<2400))
   const long=(p,step)=>{const r=[];for(let i=0;i+1<p.length;i++){const [a,e]=[p[i],p[i+1]],l=hypot(e[0]-a[0],e[1]-a[1]);for(let k=0;k<l;k+=step)r.push([mix(a[0],e[0],k/l),mix(a[1],e[1],k/l)])}return r}
   const lane=gaya?long(gaya,40):[];lane.forEach((a,i)=>{const e=lane[i+1];if(!e||a[0]<900||a[0]>2350)return;const z=land(...a),q=land(...e);C.quad([X(a[0]),Y(a[1]),z],[X(e[0]),Y(e[1]),q],[X(e[0]),Y(e[1]),q+22],[X(a[0]),Y(a[1]),z+22],i%6===3?'#7aa7a0':'#3f8d68')})
-  C.mesh(false)
-  if(hero){                                // 깊이를 먼저 그려 앞면만 한 겹으로 비치게 한다
-    const m=V.mesh(false,{colorWrite:false}),see=new T.Mesh(m.geometry,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,opacity:.66,depthWrite:false}))
-    m.material.transparent=true;m.renderOrder=5;see.renderOrder=6;scene.add(see)
-  }
+  scenery(C.mesh(false))
+  // 학교보다 카메라에 가까운 윤곽선만 약하게 겹친다.
+  const ink=new T.LineBasicMaterial({...outsideSchool,stencilFunc:T.NotEqualStencilFunc,
+    color:0x354760,transparent:true,opacity:.19,depthWrite:false})
+  scene.add(new T.LineSegments(from(outline),ink))
 
   // ── 나무 ──
   const tall=draw2d(600,p=>{p.fillStyle='#000';p.fillRect(A0,A0,AS,AS);p.fillStyle=p.strokeStyle='#fff';for(const r of streets){path(p,r.p);p.lineWidth=wide[r.t.road]+90;p.stroke()}for(const h of houses){path(p,h.p);p.fill();p.lineWidth=50;p.closePath();p.stroke()}path(p,SITE);p.closePath();p.fill();p.lineWidth=46;p.stroke();p.fillRect(2300,-60,330,1400)})
@@ -459,17 +475,19 @@ g.GusanExterior=function(canvas,{hero=false}={}){
   for(let i=0;i<30;i++){const y=160+i*23;if(y<480||y>600)plant(1712+w()*24,y,L1-3,7+w()*8,greens[floor(w()*5)],.9)}for(const y of [1000,1050,1085])plant(1712,y,0,14,greens[1])
   for(let i=0;i<7;i++)plant(1203,1035+i*22,LOW*(i*22+15)/175,7,greens[i%5]);for(let i=0;i<60;i++){const a=lane.length&&lane[floor(i/60*lane.length)];if(a&&a[0]>-1500&&a[0]<3000)plant(a[0]+w()*30,a[1]+150+w()*20,land(a[0],a[1]+150),24+w()*12,greens[floor(w()*5)])}
   const o=new T.Object3D(),paintc=new T.Color(),put=(m,i,x,y,z,a,e,c)=>{o.position.set(x,y,z);o.scale.set(a,a,e);o.updateMatrix();m.setMatrixAt(i,o.matrix);if(c)m.setColorAt(i,paintc.set(c))}
-  const close=q=>hypot(q[0],q[1])<1500,many=(geo,mat,list)=>{const m=new T.InstancedMesh(geo,mat,list.length);m.frustumCulled=false;scene.add(m);return m}
-  const near=trees.filter(close),away=trees.filter(q=>!close(q)),green=new T.MeshLambertMaterial({flatShading:true})
+  const close=q=>hypot(q[0],q[1])<1500,many=(geo,mat,list)=>{const m=new T.InstancedMesh(geo,mat,list.length);m.frustumCulled=false;scene.add(m);return scenery(m)}
+  const near=trees.filter(close),away=trees.filter(q=>!close(q))
   const trunk=many(new T.CylinderGeometry(.12,.17,1,6).rotateX(PI/2),new T.MeshLambertMaterial({color:0x6b4f3a}),near)
   for(const [list,geo] of [[near,leaf],[away,new T.IcosahedronGeometry(1.05,0)]]){                 // 먼 나무는 면을 줄인다
-    const m=many(geo,green,list);m.castShadow=m.receiveShadow=list===near
+    const m=many(geo,new T.MeshLambertMaterial({flatShading:true}),list);m.castShadow=m.receiveShadow=list===near
+    // 교내 조경은 바닥 위에 보이되 교사와 정문을 가리지 않는다.
+    if(list===near)for(const part of [m,trunk])Object.assign(part.material,{stencilRef:1,stencilFunc:T.NotEqualStencilFunc})
     list.forEach(([x,y,z,r,c,s],i)=>{o.rotation.set(0,0,i*2.4);put(m,i,x,y,z+r*(.75+s*.55),r,r*s,c);if(list===near)put(trunk,i,x,y,z+r*.5,r,r*1.3)})
   }
 
   // 가야로를 달리는 차
   const cars=[];if(lane.length)for(let i=0;i<12;i++){
-    const c=new T.Group(),m=new T.MeshLambertMaterial({color:['#f4f4f4','#2c2f36','#c9ccd1','#d94f4f','#3d6fd8','#f2b632'][i%6]}),y=new T.Mesh(new T.BoxGeometry(34,14,7),m),t=new T.Mesh(new T.BoxGeometry(18,12.5,6),new T.MeshLambertMaterial({color:0x39424d}));y.position.z=6;t.position.z=12;c.add(y,t);scene.add(c);cars.push({c,side:i%2?1:-1,at:i*lane.length/12,row:.14+.22*(floor(i/2)%2),pace:3.2+i%3*.4})}
+    const c=new T.Group(),m=new T.MeshLambertMaterial({color:['#f4f4f4','#2c2f36','#c9ccd1','#d94f4f','#3d6fd8','#f2b632'][i%6]}),y=new T.Mesh(new T.BoxGeometry(34,14,7),m),t=new T.Mesh(new T.BoxGeometry(18,12.5,6),new T.MeshLambertMaterial({color:0x39424d}));y.position.z=6;t.position.z=12;c.add(scenery(y),scenery(t));scene.add(c);cars.push({c,side:i%2?1:-1,at:i*lane.length/12,row:.14+.22*(floor(i/2)%2),pace:3.2+i%3*.4})}
   function drive(t){for(const {c,side,at,row,pace} of cars){
     const n=lane.length-1,s=((at-side*t*pace)%n+n)%n,i=floor(s),[a,e]=[lane[i],lane[i+1]],f=s-i,l=hypot(e[0]-a[0],e[1]-a[1])||1,u=(e[0]-a[0])/l,v=(e[1]-a[1])/l,k=side*row*210,x=mix(a[0],e[0],f)+v*k,y=mix(a[1],e[1],f)-u*k
     c.position.set(X(x),Y(y),land(x,y)+.5);c.rotation.z=Math.atan2(-v,u)}}
