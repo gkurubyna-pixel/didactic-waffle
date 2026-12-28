@@ -439,7 +439,16 @@ g.GusanExterior=function(canvas,{hero=false}={}){
   const long=(p,step)=>{const r=[];for(let i=0;i+1<p.length;i++){const [a,e]=[p[i],p[i+1]],l=hypot(e[0]-a[0],e[1]-a[1]);for(let k=0;k<l;k+=step)r.push([mix(a[0],e[0],k/l),mix(a[1],e[1],k/l)])}return r}
   const lane=gaya?long(gaya,40):[];lane.forEach((a,i)=>{const e=lane[i+1];if(!e||a[0]<900||a[0]>2350)return;starts.push(C.count);const z=land(...a),q=land(...e);C.quad([X(a[0]),Y(a[1]),z],[X(e[0]),Y(e[1]),q],[X(e[0]),Y(e[1]),q+22],[X(a[0]),Y(a[1]),z+22],i%6===3?'#7aa7a0':'#3f8d68')})
   const town=C.mesh(false),geoTown=town.geometry,positions=geoTown.attributes.position
-  town.material=[town.material]
+  // 반투명 건물은 앞면 한 겹만 그려 여러 벽과 창문이 겹쳐도 짙어지지 않게 한다.
+  const glass=town.material.clone()
+  Object.assign(glass,{transparent:true,opacity:.29,depthWrite:false,forceSinglePass:true})
+  town.material=[town.material,glass]
+  const depth=new T.Mesh(geoTown,[null,new T.MeshBasicMaterial({
+    transparent:true,colorWrite:false,side:T.DoubleSide,forceSinglePass:true
+  })])
+  depth.renderOrder=3
+  town.renderOrder=4
+  scene.add(depth)
   const point=new T.Vector3()
   const blocks=starts.map((start,i)=>{
     const end=starts[i+1]??positions.count,box=new T.Box3()
@@ -447,29 +456,54 @@ g.GusanExterior=function(canvas,{hero=false}={}){
     return {start,end,box}
   })
   const sight=new T.Frustum(),projection=new T.Matrix4(),limit={value:0}
+  const targets=건물.map(([,x0,x1,y0,y1,z0,z1])=>
+    new T.Box3(new T.Vector3(X(x0),Y(y1),z0),new T.Vector3(X(x1),Y(y0),z1)))
+  // 운동장과 정문도 시야 판정에 포함한다.
+  targets.push(new T.Box3(new T.Vector3(X(1750),Y(932),L1),new T.Vector3(X(2262),Y(72),L1+3)),
+    new T.Box3(new T.Vector3(X(380),Y(1320),LOW),new T.Vector3(X(540),Y(1300),LOW+33)))
+  const samples=Array.from({length:31*21},()=>({ray:new T.Ray(),depth:0,central:false}))
+  const previous=new T.Matrix4()
   function clearView(distance){
     cam.updateMatrixWorld()
-    // 화면 가장자리의 주변 풍경은 유지한다.
-    projection.copy(cam.projectionMatrix)
-    projection.elements[0]/=.84
-    projection.elements[5]/=.60
-    projection.multiply(cam.matrixWorldInverse)
-    sight.setFromProjectionMatrix(projection)
-    // 화면 중앙을 향한 시야를 검사하되 카메라가 건물 안에 들어간 경우도 포함한다.
-    for(let i=0;i<4;i++)sight.planes[i].constant+=6
     limit.value=distance
-    const far=sight.planes[4]
-    cam.getWorldDirection(far.normal).negate()
-    far.constant=distance-far.normal.dot(cam.position)
     for(const {c} of cars){
       point.copy(c.position).applyMatrix4(cam.matrixWorldInverse)
-      c.visible=-point.z>=distance||hypot(point.x,point.y)>20+max(0,-point.z)*.16
+      c.visible=-point.z>=distance||hypot(point.x,point.y)>20+max(0,-point.z)*.035
+    }
+    projection.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+    if(previous.equals(projection))return
+    previous.copy(projection)
+    sight.setFromProjectionMatrix(projection)
+    // 화면에서 실제 학교까지 닿는 광선만 모은다. 빈 하늘과 도로는 제외한다.
+    let count=0
+    for(let y=-10;y<=10;y++)for(let x=-15;x<=15;x++){
+      const sample=samples[count],ray=sample.ray
+      ray.origin.copy(cam.position)
+      ray.direction.set(x/15.5,y/10.5,.5).unproject(cam).sub(cam.position).normalize()
+      let nearest=Infinity
+      for(const target of targets)if(ray.intersectBox(target,point))
+        nearest=min(nearest,point.distanceToSquared(cam.position))
+      if(nearest===Infinity)continue
+      sample.depth=nearest
+      sample.central=Math.abs(x)<=2&&Math.abs(y)<=2
+      count++
     }
     geoTown.clearGroups()
     let first=0
     for(const {start,end,box} of blocks){
-      if(!sight.intersectsBox(box)&&!box.containsPoint(cam.position))continue
+      if(!sight.intersectsBox(box))continue
+      let hits=0,center=0
+      for(let i=0;i<count;i++){
+        const {ray,depth,central}=samples[i]
+        if(ray.intersectBox(box,point)&&point.distanceToSquared(cam.position)<depth){
+          hits++
+          if(central)center++
+        }
+      }
+      const hide=box.containsPoint(cam.position)||center>=9||hits>=max(6,count*.25)
+      if(!hide&&!hits)continue
       if(start>first)geoTown.addGroup(first,start-first,0)
+      if(!hide)geoTown.addGroup(start,end-start,1)
       first=end
     }
     if(first<positions.count)geoTown.addGroup(first,positions.count-first,0)
@@ -508,7 +542,7 @@ g.GusanExterior=function(canvas,{hero=false}={}){
           #include <project_vertex>
           vec3 centerView=(viewMatrix*vec4(treeCenter.xyz,1.)).xyz;
           float depth=-centerView.z;
-          if(depth<focusDepth && length(centerView.xy)<treeCenter.w+max(depth,0.)*.16)
+          if(depth<focusDepth && length(centerView.xy)<treeCenter.w+max(depth,0.)*.045)
             gl_Position=vec4(2.,2.,2.,1.);
         `)
       }
