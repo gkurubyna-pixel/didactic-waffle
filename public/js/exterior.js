@@ -493,12 +493,27 @@ g.GusanExterior=function(canvas,{hero=false}={}){
   if(!hero){
     const touch=new Map();canvas.style.touchAction='none';const gap=()=>{const [a,e]=[...touch.values()];return hypot(a[0]-e[0],a[1]-e[1])}
     const lift=dy=>{aim[2]=clamp(aim[2]-dy*dist*.0015,LOW+10,500)}
+    // 화면에서 끈 거리만큼 학교를 옮긴다. 정문 앞 보도도 허용한다.
+    const inCampus=(x,y)=>inside(x,y)||(x>=380&&x<=540&&y>=1290&&y<=1347)
+    function pan(dx,dy){
+      const scale=2*dist*max(1,1.35/cam.aspect)*Math.tan(cam.fov*PI/360)/(canvas.clientHeight*K)
+      const u=(-dx*cos(yaw)-dy*sin(yaw))*scale,v=(dx*sin(yaw)-dy*cos(yaw))*scale
+      let x=(aim[0]+1050)/K,y=(600-aim[1])/K
+      // 경계에 닿으면 남은 방향으로 계속 움직인다.
+      const n=max(1,Math.ceil(hypot(u,v)/8))
+      for(let i=0;i<n;i++){
+        if(inCampus(x+u/n,y))x+=u/n
+        if(inCampus(x,y+v/n))y+=v/n
+      }
+      aim[0]=X(x);aim[1]=Y(y)
+    }
     canvas.oncontextmenu=e=>e.preventDefault()
     canvas.onpointerdown=e=>{trip++;canvas.setPointerCapture(e.pointerId);touch.set(e.pointerId,[e.clientX,e.clientY])}
     canvas.onpointermove=e=>{
       const p=touch.get(e.pointerId);if(!p)return
       if(touch.size===2){const a=gap();lift((e.clientY-p[1])/2);touch.set(e.pointerId,[e.clientX,e.clientY]);dist=clamp(dist*a/max(1,gap()),70,5200);return}
-      if(e.shiftKey||e.buttons===2)lift(e.clientY-p[1])
+      if(e.buttons===2)lift(e.clientY-p[1])
+      else if(e.shiftKey||canvas.dataset.pan==='true')pan(e.clientX-p[0],e.clientY-p[1])
       else{yaw-=(e.clientX-p[0])*.005;pitch=clamp(pitch+(e.clientY-p[1])*.005,-.65,1.55)}
       touch.set(e.pointerId,[e.clientX,e.clientY])}
     canvas.onlostpointercapture=e=>touch.delete(e.pointerId)
