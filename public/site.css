@@ -241,9 +241,10 @@ kbd{display:inline-block;font:700 13px/1.45 monospace;border:1px solid #a4b8cf;b
 #school{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block}
 .art{aspect-ratio:16/9}.art:before{display:none}.art img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .26s ease-out}
 .card:hover .art img{transform:scale(1.03)}
-.card-copy{padding:14px 16px 16px}.card h3{margin:0}
+.card{display:flex;flex-direction:column}
+.card-copy{display:flex;flex-direction:column;flex:1;padding:14px 16px 16px}.card h3{margin:0}
 .size{color:#6b7c96;font-size:13px;margin-top:3px}
-.acts{display:flex;gap:8px;margin-top:12px}
+.acts{display:flex;gap:8px;margin-top:auto;padding-top:12px}
 .acts a{flex:1;text-align:center;font-weight:700;font-size:14px;padding:9px 6px;border-radius:9px;border:1.5px solid #c4d2e6;white-space:nowrap}
 .acts a:hover{background:#edf4ff}.acts .get{background:var(--blue);border-color:var(--blue);color:#fff}.acts .get:hover{background:#1c56c7}
 .acts small{font-weight:500;opacity:.85}
