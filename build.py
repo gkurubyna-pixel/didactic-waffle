@@ -38,7 +38,7 @@ def 설명(id, js):
         [f"{f}  -  {표.get(f, '이 방의 장비와 가구 동작' if f.startswith('features') else '이 방의 체험 활동(Z 키)')}" for f in js] +
         ['', '[고치기]', f'- 가구 위치, 크기, 색: data/{id}.js  (한 줄이 물건 한 묶음, 상자 하나는 [x, y, z, 가로, 세로, 높이, 색, 모양])',
          '- 캐릭터 옷 색: js/student.js 맨 위', '', '[조작]', 'WASD 이동, 마우스 끌기 시선, E 집기/놓기, Z 체험 활동, 1~4 시점, R 처음으로', '',
-         '만든 곳: 구산고등학교 CORE 동아리', 'three.js는 MIT 라이선스입니다(js/THREE-LICENSE.txt).', ''])
+         '만든이 · 2026학년도 구산고 창체동아리 · CORE', 'three.js는 MIT 라이선스입니다(js/THREE-LICENSE.txt).', ''])
 def 묶기(이름, 파일):
     with zipfile.ZipFile(P / 'download' / f'{이름}.zip', 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for k, v in sorted(파일.items()):
@@ -63,15 +63,29 @@ def 만들기():
 <div class="card-copy"><h3 class="card-top">{m['name']}</h3><p class="card-desc">{방[id][3]}</p><p class="size">{크기(m)}</p>
 <div class="acts"><a href="room/{id}.html">둘러보기</a><a class="get" href="download/{id}.zip" download>소스 받기 <small>{kb:.0f}KB</small></a></div></div></article>''')
     전경 = {'index.html': 읽기('exterior.html').replace('{{앞}}', '').replace('{{홈숨김}}', ' hidden'), 'js/exterior.js': 읽기('js/exterior.js'), 'js/exterior-map.js': 읽기('js/exterior-map.js'), 'js/three.min.js': 읽기('js/three.min.js'), 'js/THREE-LICENSE.txt': 라이선스,
-        'README.txt': '\ufeff' + '\r\n'.join(['구산고 가상 캠퍼스 · 학교 전경', '', 'index.html을 더블클릭하면 열립니다. 끌어서 돌리고 휠로 확대합니다.', '', '벽·지붕 색과 층 높이는 js/exterior.js 맨 위 [색] 표에서, 건물 위치와 크기는 [건물] 표에서 고칩니다.', '평면은 드론 수직 사진에서 잰 값이고, 층 구성은 2026학년도 배치도를 따랐습니다.', '', '만든 곳: 구산고등학교 CORE 동아리', 'three.js는 MIT 라이선스입니다.', '주변 도로와 건물(js/exterior-map.js): (c) OpenStreetMap contributors, ODbL 1.0  https://www.openstreetmap.org/copyright', ''])}
+        'README.txt': '\ufeff' + '\r\n'.join(['구산고 가상 캠퍼스 · 학교 전경', '', 'index.html을 더블클릭하면 열립니다. 끌어서 돌리고 휠로 확대합니다.', '', '벽·지붕 색과 층 높이는 js/exterior.js 맨 위 [색] 표에서, 건물 위치와 크기는 [건물] 표에서 고칩니다.', '평면은 드론 수직 사진에서 잰 값이고, 층 구성은 2026학년도 배치도를 따랐습니다.', '', '만든이 · 2026학년도 구산고 창체동아리 · CORE', 'three.js는 MIT 라이선스입니다.', '주변 도로와 건물(js/exterior-map.js): (c) OpenStreetMap contributors, ODbL 1.0  https://www.openstreetmap.org/copyright', ''])}
     묶기('exterior', 전경); 전체 |= {f'exterior/{k}': v for k, v in 전경.items()}
     (P / 'exterior.html').write_text(읽기('exterior.html').replace('{{앞}}', '').replace('{{홈숨김}}', ''), encoding='utf-8')
+    학생페이지 = 읽기('student.html')
+    (P / 'student.html').write_text(학생페이지.replace('{{돌아가기}}', '<a href="index.html#spaces">← 공간 목록</a>'), encoding='utf-8')
+    학생 = {f'js/{k}': 읽기(f'js/{k}') for k in ('student.js', 'motion.js', 'three.min.js', 'THREE-LICENSE.txt')}
+    학생['index.html'] = 학생페이지.replace('{{돌아가기}}', '')
+    학생['README.txt'] = """구산고 가상 캠퍼스 · 교복과 학생 모습
+압축을 풀고 index.html을 열어 주세요. 인터넷 없이도 실행됩니다.
+화면을 좌우로 끌면 학생이 회전합니다. 아래 버튼으로 옷과 머리, 체형을 바꾸고 걸어 볼 수 있습니다.
+js/student.js에서 교복과 체육복 색상, 머리와 체형을 설정합니다.
+js/motion.js는 걷기와 달리기 동작을 계산합니다.
+three.js는 MIT 라이선스입니다(js/THREE-LICENSE.txt).
+만든이 · 2026학년도 구산고 창체동아리 · CORE
+"""
+    묶기('student', 학생)
+    전체 |= {f'student/{k}': v for k, v in 학생.items()}
     묶기('gusan-3d-all', 전체)
     크 = lambda n: f"{(P / 'download' / (n + '.zip')).stat().st_size / 1048576:.1f}MB"
     카드.insert(0, f'''<article class="card" data-type="전경"><a class="art" href="exterior.html"><img src="img/exterior.jpg" alt="학교 전경 화면" width="640" height="360"></a>
 <div class="card-copy"><h3 class="card-top">학교 전경</h3><p class="card-desc">하늘에서 학교 한 바퀴 돌아보기</p><p class="size">건물 5개 동, 운동장, 주변 마을</p>
 <div class="acts"><a href="exterior.html">둘러보기</a><a class="get" href="download/exterior.zip" download>소스 받기 <small>{(P / 'download/exterior.zip').stat().st_size / 1024:.0f}KB</small></a></div></div></article>''')
-    t = 읽기('index.html').replace('{{카드}}', '\n'.join(카드)).replace('{{수}}', str(len(방))).replace('{{카드수}}', str(len(카드))).replace('{{전체크기}}', 크('gusan-3d-all'))
+    t = 읽기('index.html').replace('{{학생크기}}', f"{(P / 'download/student.zip').stat().st_size / 1024:.0f}KB").replace('{{카드}}', '\n'.join(카드)).replace('{{수}}', str(len(방))).replace('{{카드수}}', str(len(카드))).replace('{{전체크기}}', 크('gusan-3d-all'))
     (P / 'index.html').write_text(t, encoding='utf-8')
     # 클라우드플레어 페이지 설정: 응답 머리글과 없는 주소 화면
     (P / '_headers').write_text('/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  X-Frame-Options: SAMEORIGIN\n', encoding='utf-8')

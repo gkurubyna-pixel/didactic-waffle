@@ -287,3 +287,12 @@ footer a{white-space:nowrap}
  .ideas{padding-top:24px}
  .hero h1.pixel{font-size:min(14vw,68px)}
 }
+
+.student-pack{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px;margin-top:26px;border:2px solid var(--edge);border-radius:15px;background:#fff;box-shadow:0 4px #cad8e8}
+.student-pack h3{font-size:20px}
+.student-pack p{font-size:14px;color:#4f6280;margin-top:6px}
+.student-pack .acts{flex:0 0 280px;margin:0;padding:0}
+@media(max-width:780px){
+ .student-pack{display:block;padding:16px}
+ .student-pack .acts{margin-top:14px;flex-direction:row}
+}

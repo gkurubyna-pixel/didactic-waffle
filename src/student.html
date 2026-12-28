@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>교복과 학생 모습 · 구산고 가상 캠퍼스</title>
+<style>
+body{margin:0;background:radial-gradient(ellipse,#fff,#dcecff);color:#152b50;font:600 15px system-ui;text-align:center;display:flex;flex-direction:column;height:100dvh}
+canvas{width:100%;min-height:0;flex:1;touch-action:none;cursor:grab}
+a,button{display:inline-block;font:inherit;text-decoration:none;color:white;background:#225ad0;border:0;border-radius:10px;padding:10px 14px;cursor:pointer}
+a{background:#152b50}header,footer{padding:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+h1{font-size:19px;margin:0}small{color:#435676;margin-bottom:10px}
+</style>
+<header>{{돌아가기}}<h1>교복과 학생 모습</h1></header>
+<canvas aria-label="학생 모습"></canvas>
+<output></output>
+<footer><button>남 · 여</button><button>옷 바꾸기</button><button>머리 바꾸기</button><button>모습 바꾸기</button><button>걷기</button></footer>
+<small>좌우로 끌어 돌려 보세요</small>
+<script src="js/three.min.js"></script><script src="js/motion.js"></script><script src="js/student.js"></script>
+<script>
+const T=THREE,scene=new T.Scene(),canvas=document.querySelector('canvas')
+const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
+renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+const camera=new T.PerspectiveCamera(32,1,.05,20)
+camera.up.set(0,0,1)
+new ResizeObserver(()=>{
+ const w=canvas.clientWidth,h=canvas.clientHeight
+ if(!w||!h)return
+ renderer.setSize(w,h,false)
+ camera.aspect=w/h
+ camera.position.set(0,Math.max(3.6,1.6/camera.aspect),1.05)
+ camera.lookAt(0,0,.88)
+ camera.updateProjectionMatrix()
+}).observe(canvas)
+const sun=new T.DirectionalLight(0xfff5e5,1.65)
+sun.position.set(3,5,6)
+const sky=new T.HemisphereLight(0xffffff,0xffebdb,1.6)
+sky.position.set(0,0,1)
+scene.add(sun,sky)
+const joints=Array.from({length:7},()=>new T.Group())
+;[0,0,2,0,0,5].forEach((parent,i)=>joints[parent].add(joints[i+1]))
+scene.add(joints[0])
+const outfit={sex:'m',wear:'uniform',look:'std',hair:'as'},S=GusanStudent
+let model,pace=0,lastX
+function dress(){
+ model=S.dress(T,joints,outfit)
+ document.querySelector('output').textContent=S.name(outfit)
+}
+dress()
+const actions=[v=>{v.sex=v.sex==='m'?'f':'m';v.hair=v.sex==='m'?'as':'layer'},S.next,S.hair,S.look]
+document.querySelectorAll('button').forEach((button,i)=>button.onclick=()=>{
+ if(i===4){pace=pace?0:1.35;button.textContent=pace?'멈추기':'걷기';return}
+ actions[i](outfit);dress()
+})
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);lastX=e.clientX}
+canvas.onpointermove=e=>{
+ if(!canvas.hasPointerCapture(e.pointerId))return
+ joints[0].rotation.z+=(e.clientX-lastX)*.012
+ lastX=e.clientX
+}
+const clock=new T.Clock()
+renderer.setAnimationLoop(()=>{
+ const dt=Math.min(.05,clock.getDelta())
+ model.pose(false)
+ model.walk({dt,dist:dt*pace,pace,turn:0,vz:0,air:false,seat:false,held:false})
+ renderer.render(scene,camera)
+})
+</script></html>
