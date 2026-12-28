@@ -7,7 +7,7 @@
 "cafeteria":{"name": "급식실", "width": 15.8, "depth": 38.7, "height": 2.8, "spawn": [15.28, 35.15], "floor": "B1", "description": "유리문 입구와 세면대 · 식판 옮기기 · 의자에 앉기"},
 "computer_lab":{"name": "컴퓨터실", "width": 8.1, "depth": 12.2, "height": 2.65, "spawn": [5.34, 0.42], "floor": "2F", "description": "학생 PC 36대와 교사용 PC · 한글 입력 및 보조 TV 화면 공유", "units": 1.5},
 "gymnasium":{"name": "체육관", "width": 23.9, "depth": 38.83, "height": 10.0, "spawn": [3.12, 7.98], "floor": "1F", "description": "원목 코트, 배드민턴 네트, 양쪽 농구대, 무대, 체육기구실 문과 화장실 입구 복도"},
-"music_room":{"name": "음악실", "width": 7.53, "depth": 15.59, "height": 2.72, "spawn": [4.94, 3.12], "floor": "1F", "description": "2인용 책상 15개와 기타 수납장, 단상 뒤로 그랜드피아노와 드럼, 전자건반이 있는 합주실"},
+"music_room":{"name": "음악실", "width": 7.53, "depth": 15.59, "height": 2.72, "spawn": [4.94, 3.12], "floor": "1F", "description": "2인용 책상 15개와 기타 수납장, 단상 뒤로 그랜드피아노와 드럼, 전자건반이 있는 합주실", "units": 2, "unitsNote": "밴드실 포함"},
 "science_lab":{"name": "과학실", "width": 8, "depth": 12.51, "height": 2.6, "spawn": [4.86, 1.72], "floor": "3F", "description": "모둠 실험 책상과 창가 싱크대, 실험복 보관장이 있는 과학실", "units": 1.5},
 "shoe_lockers":{"name": "신발장", "width": 32.372, "depth": 18.2, "height": 4.6, "spawn": [9.506, 2.15], "floor": "1F", "description": "신발장과 거울, 창고와 두 계단실, 음악실·미술실 복도, 운동장이 보이는 유리 출입문"},
 "sports_courts":{"name": "풋살장 · 휴식공간 · 농구장", "width": 38.02, "depth": 29.0, "height": 8.0, "spawn": [7.35, 10.18], "floor": "1F", "description": "인조잔디 풋살장과 농구장 사이에 차양과 두 줄의 나무 벤치가 있는 야외 체육공간"},

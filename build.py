@@ -28,7 +28,7 @@ def 쪽(id, 앞, 묶음):
     return t, js
 def 크기(m):      # 복도가 붙은 방은 복도를 뺀 크기
     w, d = m.get('room', (m['width'], m['depth']))
-    return f"{w:g} × {d:g}" + (f" × {m['height']:g}" if 'height' in m else '') + ' m' + (f" · {m['units']:g}칸" if 'units' in m else '')
+    return f"{w:g} × {d:g}" + (f" × {m['height']:g}" if 'height' in m else '') + ' m' + (f" · {m['unitsNote'] + ' ' if 'unitsNote' in m else ''}{m['units']:g}칸" if 'units' in m else '')
 def 설명(id, js):
     m = 목록[id]; _, 기능, 활동, 소개 = 방[id]
     표 = {'js/three.min.js': '3D 라이브러리(three.js, MIT)', 'js/room-tools.js': '방 기능 버튼 틀', 'js/student.js': '학생 캐릭터(교복·체육복)',
