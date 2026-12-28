@@ -47,3 +47,9 @@ header[hidden],#toRooms[hidden]{display:none}
 @media(max-width:870px){header:has(.wear){font-size:11px;gap:5px}.wear{padding:6px 7px;font-size:11px}}
 
 @media(max-width:700px){#area{display:none}}
+@media(max-width:960px){
+  header:has(.wear){left:50%;transform:translateX(-50%);max-width:98vw;overflow-x:auto;white-space:nowrap;touch-action:pan-x}
+  header:has(.wear) *{touch-action:pan-x}
+  header:has(.wear) ~ nav{top:58px}
+}
+@media(max-width:480px){.wear{padding:6px 4px}header:has(.wear){gap:3px;padding:5px}}

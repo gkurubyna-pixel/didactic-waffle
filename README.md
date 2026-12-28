@@ -2,6 +2,8 @@
 
 구산고등학교 특별실 14곳과 학교 전경의 3D 소스를 나누는 홈페이지.
 
+[3D 교실 둘러보기](https://gkurubyna-pixel.github.io/didactic-waffle/public/) · [학교 전경과 운동장 보기](https://gkurubyna-pixel.github.io/didactic-waffle/public/exterior.html)
+
 ## 받기
 
 초록색 **Code** 단추 → **Download ZIP**을 누르고, 압축을 푼 뒤 `public/index.html`을 더블클릭한다. 인터넷이 없어도 열린다.

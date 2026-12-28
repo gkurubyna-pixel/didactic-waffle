@@ -121,7 +121,9 @@ g.GusanExterior=function(canvas,{hero=false}={}){
       const b=(u1-u0)/n,m=1.3/max(this.L,1),a=z+sill*F,t=a+h*F
       for(let i=0;i<n;i++){
         const c=u0+(i+.5)*b,k=b*w/2
-        this.q(c-k,c+k,a-1.3,t+1.3,색.창틀,1+off);this.q(c-k+m,c+k-m,a,t,색.유리,1.5+off)
+        this.q(c-k,c+k,a-1.3,t+1.3,색.창틀,1+off);this.q(c-k+m,c+k-m,a,t,'#537789',1.5+off)
+        // 위쪽 유리에는 하늘빛, 아래에는 주변 건물의 그늘
+        if(k>m)this.q(c-k+m,c+k-m,a+(t-a)*.36,t,i%5===2?'#a7cbd5':'#89b4c9',1.65+off)
         if(mull){this.q(c-m*.5,c+m*.5,a,t,색.창틀,1.9+off);this.q(c-k+m,c+k-m,a+(t-a)*.36,a+(t-a)*.36+1,색.창틀,1.9+off)}
         const o=over&&over[i%over.length];if(o)this.q(c-k,c+k,t+2,t+4.4,o,2)
       }
@@ -313,8 +315,15 @@ g.GusanExterior=function(canvas,{hero=false}={}){
   for(const p of [[[405,715],[440,645],[760,638],[1425,108],[1775,45],[1775,80],[1436,143],[778,672],[466,680],[466,715]]])paint(p,L1,색.아스팔트)
   for(const [y0,y1] of [[150,480],[600,840]])paint(rect(1704,y0,1744,y1),L1,색.잔디)
   paint(rect(1750,72,2262,932),L1,색.모래)
-  mark([...Array.from({length:31},(_,k)=>[1953+137*cos(PI+PI*k/30),397+137*sin(PI+PI*k/30)]),...Array.from({length:31},(_,k)=>[1953+137*cos(PI*k/30),695+137*sin(PI*k/30)])],L1,true,3)
-  mark([[1816,546],[2090,546]],L1,false,3)
+  const fieldZ=L1+lift
+  const oval=r=>[...arc(1953,397,-r,r,-1),...arc(1953,695,r,r,1)]
+  paint(oval(161),L1,'#bd654d')
+  paint(oval(125),L1,색.모래)
+  for(const r of [125,137,149,161])mark(oval(r),L1,true,1.2)
+  mark([[1828,546],[2078,546]],L1,false,2)
+  mark(ring(1953,546,41,41),L1,true,2)
+  for(const x of [1792,2078])mark([[x,640],[x+36,640]],L1,false,2)
+  const trackZ=L1+lift
   paint(ring(1329,352,74,78),L1,색.잔디);paint(ring(1322,352,30,34),L1,'#cfc8bc');paint(rect(1010,420,1198,t2-4),L1,색.잔디);paint(rect(1050,455,1170,545),L1,'#dad6cd')
   // 부지 가장자리: 옹벽, 가야로 쪽 비탈
   const level=(x,y)=>y>1289?(x>1315?0:LOW):x>2299?(y<938?L1:0):x<406?mix(L1,LOW,clamp((y-715)/575)):L1
@@ -333,8 +342,11 @@ g.GusanExterior=function(canvas,{hero=false}={}){
     for(const e of [-20,20])for(const f of [-20,20])S.box(x+e-1.8,x+e+1.8,y+f-1.8,y+f+1.8,L1,L1+22,'#6b4a35')
     const q=rect(x-28,y-28,x+28,y+28).map(p=>[X(p[0]),Y(p[1]),L1+21]);q.forEach((p,k)=>S.tri(p,q[(k+1)%4],[X(x),Y(y),L1+37],k%2?'#9b5b3a':'#b06c46'))
   }
-  // 학생들
-  const kid=random(5);for(let i=0;i<22;i++){const f=i<15,x=f?1830+kid()*330:1480+kid()*290,y=f?250+kid()*500:1225+kid()*50,z=f?L1:0;if(!f&&x<1735&&y<b.s+8)continue;S.box(x-1.8,x+1.8,y-1.3,y+1.3,z,z+6.4,'#20232f');S.box(x-2.4,x+2.4,y-1.5,y+1.5,z+6.4,z+11,'#20232f',i%2?'#b4d62a':'#1f55d8');S.box(x-2.5,x+2.5,y-1.6,y+1.6,z+9.6,z+10.6,i%2?'#b4d62a':'#1f55d8');S.box(x-1.3,x+1.3,y-1.3,y+1.3,z+11,z+13.6,'#e9bd98','#1d1816')}
+  // 운동장 옆 나무 벤치
+  for(const y of [325,420,660,760]){
+    for(const dy of [-8,8])S.box(1752,1758,y+dy-1,y+dy+1,fieldZ,fieldZ+3.5,'#374252')
+    for(let j=0;j<3;j++)S.box(1752+j*2,1753.8+j*2,y-11,y+11,fieldZ+3.5,fieldZ+4.2,'#af6b39','#dca364')
+  }
   S.mesh(true);G.mesh(true)
 
   // 초록 울타리
@@ -429,6 +441,11 @@ g.GusanExterior=function(canvas,{hero=false}={}){
   for(const [x,y,r] of [[1300,300,17],[1352,322,16],[1372,372,15],[1318,402,16],[1268,362,14],[1392,292,14],[1232,432,15],[1168,560,18],[1128,578,17],[1178,592,15],[1058,566,16],[1022,592,15],[1212,492,13]])plant(x,y,L1,r,greens[r%5])
   for(let i=0;i<30;i++){const y=160+i*23;if(y<480||y>600)plant(1712+w()*24,y,L1-3,7+w()*8,greens[floor(w()*5)],.9)}for(const y of [1000,1050,1085])plant(1712,y,0,14,greens[1])
   for(let i=0;i<7;i++)plant(1203,1035+i*22,LOW*(i*22+15)/175,7,greens[i%5]);for(let i=0;i<60;i++){const a=lane.length&&lane[floor(i/60*lane.length)];if(a&&a[0]>-1500&&a[0]<3000)plant(a[0]+w()*30,a[1]+150+w()*20,land(a[0],a[1]+150),24+w()*12,greens[floor(w()*5)])}
+  // 봄꽃 나무의 수관을 여러 송이로 나눈다
+  for(const y of [180,270,380,460,620,710,810]){
+    plant(1734,y,L1,19,'#e88e9e',1.15)
+    for(let i=0;i<5;i++)plant(1734+13*cos(i*1.26),y+13*sin(i*1.26),L1+15,13,i%2?'#ffb7bf':'#ffd6d5')
+  }
   const o=new T.Object3D(),paintc=new T.Color(),put=(m,i,x,y,z,a,e,c)=>{o.position.set(x,y,z);o.scale.set(a,a,e);o.updateMatrix();m.setMatrixAt(i,o.matrix);if(c)m.setColorAt(i,paintc.set(c))}
   const close=q=>hypot(q[0],q[1])<1500,many=(geo,mat,list)=>{const m=new T.InstancedMesh(geo,mat,list.length);m.frustumCulled=false;scene.add(m);return m}
   const near=trees.filter(close),away=trees.filter(q=>!close(q)),green=new T.MeshLambertMaterial({flatShading:true})
@@ -436,6 +453,57 @@ g.GusanExterior=function(canvas,{hero=false}={}){
   for(const [list,geo] of [[near,leaf],[away,new T.IcosahedronGeometry(1.05,0)]]){                 // 먼 나무는 면을 줄인다
     const m=many(geo,green,list);m.castShadow=m.receiveShadow=list===near
     list.forEach(([x,y,z,r,c,s],i)=>{o.rotation.set(0,0,i*2.4);put(m,i,x,y,z+r*(.75+s*.55),r,r*s,c);if(list===near)put(trunk,i,x,y,z+r*.5,r,r*1.3)})
+  }
+
+  // 직선 두 구간과 반원 두 구간을 같은 속도로 잇는다. 각도는 사진 좌표 기준.
+  function lap(r,d){
+    const bend=PI*r
+    d%=596+2*bend
+    if(d<298)return [1953+r,397+d,PI/2]
+    d-=298
+    if(d<bend)return [1953+r*cos(d/r),695+r*sin(d/r),PI/2+d/r]
+    d-=bend
+    if(d<298)return [1953-r,695-d,-PI/2]
+    const a=(d-298)/r
+    return [1953-r*cos(a),397-r*sin(a),a-PI/2]
+  }
+  // 학생 전체를 한 번에 그린다. 정적 그림자 지도에는 움직이는 인물을 굽지 않는다.
+  const pupils=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),green,400)
+  pupils.frustumCulled=false;pupils.receiveShadow=true;scene.add(pupils)
+  const friends=[[1890,482,0],[1902,478,2.6],[1900,490,-2],[1990,589,1],[1997,601,-2],[1985,602,-1]]
+  const part=new T.Object3D()
+  let colorsReady=false
+  function recess(t){
+    let n=0
+    for(let i=0;i<18;i++){
+      const run=i<12,l=i%3,speed=29+l*3
+      const [x,y,a]=run?lap(131+l*12,110+floor(i/3)*368+l*16+speed*t):friends[i-12]
+      const step=run?sin(t*speed*.32+i):0,z=run?trackZ:fieldZ+.16
+      const bob=.38*step*step,navy='#202942',trim=['#b9dd36','#448af4','#fafbff'][l],skin='#ffca9d'
+      // 앞쪽 u, 옆쪽 v, 높이 h
+      function piece(u,v,h,w,b,d,c,tilt=0){
+        part.position.set(X(x)+u*cos(a)-v*sin(a),Y(y)-u*sin(a)-v*cos(a),z+h)
+        part.rotation.set(0,tilt,-a,'ZYX');part.scale.set(w,b,d);part.updateMatrix()
+        pupils.setMatrixAt(n,part.matrix)
+        if(!colorsReady)pupils.setColorAt(n,paintc.set(c))
+        n++
+      }
+      piece(-1,1,.13,4,2.3,.1,run?'#914b40':'#b49269')
+      piece(.25,0,8.4+bob,1.8,2.35,3.6,navy,.15)
+      piece(.6,0,10+bob,1.95,2.6,1.15,trim)
+      piece(.8,0,12.3+bob,1.65,1.65,1.95,skin)
+      piece(.35,0,13.3+bob,1.95,1.95,1.55,'#34232a')
+      if(i%2)piece(-1.25,0,12+bob,1,1,1.7,'#34232a',-.35)
+      for(const side of [-1,1]){
+        const swing=side*step,foot=3*swing,lift=1.6*max(0,-swing)
+        piece(foot/2,side,3.5+lift/2+bob,1,1,3.5,navy,-swing*.53)
+        piece(foot+.45,side,.7+lift,1.55,.94,.77,'#fafaff')
+        piece(-swing,side*2.3,8+bob,.84,.84,2.55,navy,swing*.55)
+        piece(-2*swing+.35,side*2.3,6.1+bob+.7*step*step,.8,.78,.85,skin)
+      }
+    }
+    pupils.count=n;pupils.instanceMatrix.needsUpdate=true
+    if(!colorsReady){pupils.instanceColor.needsUpdate=true;colorsReady=true}
   }
 
   // 가야로를 달리는 차
@@ -457,17 +525,17 @@ g.GusanExterior=function(canvas,{hero=false}={}){
   }
   function draw(now){
     const t=still?0:now/1000,a=yaw+(hero?.1*sin(t*.12):0),d=dist*max(1,1.35/cam.aspect)
-    cam.position.set(aim[0]+d*sin(a)*cos(pitch),aim[1]-d*cos(a)*cos(pitch),aim[2]+d*sin(pitch));cam.lookAt(...aim);sky.position.copy(cam.position);drive(t);ren.render(scene,cam)
+    cam.position.set(aim[0]+d*sin(a)*cos(pitch),aim[1]-d*cos(a)*cos(pitch),aim[2]+d*sin(pitch));cam.lookAt(...aim);sky.position.copy(cam.position);drive(t);recess(t);ren.render(scene,cam)
   }
   if(!hero){
     const touch=new Map();canvas.style.touchAction='none';const gap=()=>{const [a,e]=[...touch.values()];return hypot(a[0]-e[0],a[1]-e[1])}
     canvas.onpointerdown=e=>{trip++;canvas.setPointerCapture(e.pointerId);touch.set(e.pointerId,[e.clientX,e.clientY])}
     canvas.onpointermove=e=>{
       const p=touch.get(e.pointerId);if(!p)return
-      if(touch.size===2){const a=gap();touch.set(e.pointerId,[e.clientX,e.clientY]);dist=clamp(dist*a/max(1,gap()),500,5200);return}
+      if(touch.size===2){const a=gap();touch.set(e.pointerId,[e.clientX,e.clientY]);dist=clamp(dist*a/max(1,gap()),150,5200);return}
       yaw-=(e.clientX-p[0])*.005;pitch=clamp(pitch+(e.clientY-p[1])*.004,.12,1.5);touch.set(e.pointerId,[e.clientX,e.clientY])}
     canvas.onlostpointercapture=e=>touch.delete(e.pointerId)
-    canvas.onwheel=e=>{e.preventDefault();dist=clamp(dist*Math.exp(e.deltaY*.001),500,5200)}
+    canvas.onwheel=e=>{e.preventDefault();dist=clamp(dist*Math.exp(e.deltaY*.001),150,5200)}
   }
   ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=true
   new ResizeObserver(resize).observe(canvas);resize()

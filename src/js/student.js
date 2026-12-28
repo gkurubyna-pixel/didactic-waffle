@@ -31,7 +31,7 @@ const 비율={
 
 const KEY='gusan.student.v1'
 function saved(){
-  try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&체형[v.sex]&&옷[v.wear])return {sex:v.sex,wear:v.wear,look:비율[v.look]?v.look:'std',hair:머리[v.sex][v.hair]?v.hair:Object.keys(머리[v.sex])[0]}}catch{}
+  try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&체형[v.sex]&&옷[v.wear])return {bag:v.bag!==false,sex:v.sex,wear:v.wear,look:비율[v.look]?v.look:'std',hair:머리[v.sex][v.hair]?v.hair:Object.keys(머리[v.sex])[0]}}catch{}
   return {sex:'m',wear:'uniform',look:'std',hair:'as'}
 }
 function save(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch{}}
@@ -46,7 +46,7 @@ function mark(p,x,y,w){
 }
 
 const mix2=(a,b,t)=>a+(b-a)*t
-function dress(T,joints,{sex,wear,look='std',hair:cut}){
+function dress(T,joints,{sex,wear,look='std',hair:cut,bag=true}){
   if(!머리[sex][cut])cut=Object.keys(머리[sex])[0]
   const 몸=비율[look][sex],{목,모양,눈,턱,홍조,코}=비율[look],manga=look==='manga'
   const [body,armL,legL,kneeL,armR,legR,kneeR]=joints,b=체형[sex],gym=!!배색[wear],c=gym?체육복:교복,girl=sex==='f',{PI,sin,cos,abs,min,max,sign,sqrt}=Math
@@ -139,7 +139,7 @@ function dress(T,joints,{sex,wear,look='std',hair:cut}){
   // ── 머리 ──
   const head=new T.Group();head.position.z=목+.103*몸.머리/몸.키;head.scale.set(...[몸.폭,몸.폭,몸.키].map((k,i)=>몸.머리*모양[i]/k));root.add(head)
   const skull=[[-.111,.008*턱,.006,.044],[-.106,.032*턱,.028,.038],[-.088,(girl?.058:.061)*턱,.058,.024],[-.052,(girl?.082:.083)*(.5+.5*턱),.086,.008],[-.008,.0925,.097,0],[.035,.092,.1,-.003],[.08,.077,.088,-.006],[.112,.044,.052,-.007],[.124,.004,.004,-.007]]
-  const skin=hex(살색),face=picture(-.1,.1,-.13,.13,(p,X,Z,S)=>{
+  const skin=hex(살색),drawFace=closed=>(p,X,Z,S)=>{
     p.fillStyle=skin;p.fillRect(0,0,1e4,1e4)
     const glow=(x,z,w,h,c,o)=>{p.save();p.translate(X(x),Z(z));p.scale(w*S,h*S);const g=p.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(${c},${o})`);g.addColorStop(1,`rgba(${c},0)`);p.fillStyle=g;p.fillRect(-1,-1,2,2);p.restore()}
     const shape=(q,fill)=>{p.fillStyle=fill;p.beginPath();p.moveTo(X(q[0][0]),Z(q[0][1]));for(const [a,b2,c2,d] of q.slice(1))p.quadraticCurveTo(X(a),Z(b2),X(c2),Z(d));p.closePath();p.fill()}
@@ -149,6 +149,9 @@ function dress(T,joints,{sex,wear,look='std',hair:cut}){
     for(const s of [-1,1]){
       glow(s*.06,-.05,.022,.014,'250,130,125',(girl?.5:.3)*홍조)
       const [E,ez]=눈,w=눈[2]*(girl?1:.95),h=눈[3]*(girl?1:.9),at=(u,v)=>[s*(E+u*w),ez+v*h]      // u: 안쪽 -1 → 바깥 1
+      if(closed){
+        arcs([at(-1,-.15),[...at(0,.32),...at(1.1,-.1)]],'#402720',.003)
+      }else{
       const lid=[at(-1,.1),[...at(-.85,1.02),...at(0,1)],[...at(.9,.98),...at(1.02,.12)]],low=[[...at(.95,-.95),...at(.05,-.98)],[...at(-.85,-.95),...at(-1,.1)]]
       p.save();shape([...lid,...low],'#fffefc');p.clip()
       const x=X(s*(E-.0012)),z=Z(ez-.0004),a=w*.8*S,b=h*.93*S,g=p.createLinearGradient(0,z-b,0,z+b)
@@ -161,13 +164,25 @@ function dress(T,joints,{sex,wear,look='std',hair:cut}){
       // 윗눈꺼풀 선은 바깥으로 갈수록 굵게, 여자는 눈꼬리를 살짝 올린다
       const k=girl?1:.55
       shape([at(-1.02,.08),[...at(-.85,1.02),...at(0,1)],[...at(.9,.98),...at(1.0,.05)],[...at(1.12,.3),...at(1.12+.2*k,.42+.1*k)],[...at(1.0,1.16+.1*k),...at(.05,1.12+.08*k)],[...at(-.9,1.14),...at(-1.02,.08)]],'#33201b')
+      }
       const y=ez+h+(girl?.0195:.0165);if(manga&&!girl)shape([[s*(E-.014),y-.004],[s*(E+.002),y+.004,s*(E+.018),y+.0045],[s*(E+.004),y,s*(E-.014),y-.0085]],'#33241f');else arcs([[s*(E-.0105),y],[s*(E+.0005),y+(girl?.0065:.005),s*(E+.0115),y+.0008]],girl?'rgba(74,48,40,.8)':'rgba(52,36,31,.92)',girl?.003:.0046)
     }
     // 살짝 벌어진 웃는 입
     const lz=look==='sd'?-.071:-.069,m=(girl?.0135:.0145)*(manga?.85:1)
     shape([[-m*.72,lz-.0012],[0,lz-.0052,m*.72,lz-.0012],[0,lz-(girl?.0165:.0145),-m*.72,lz-.0012]],girl?'#d9656a':'#c96a62')
     arcs([[-m,lz+.0012],[0,lz-.0068,m,lz+.0012]],'#8e4744',.0019)
-  },3000)
+  }
+  // 눈을 감을 때만 미리 그린 캔버스를 교체한다. 발광 지도도 같은 텍스처를 쓴다.
+  const face=picture(-.1,.1,-.13,.13,drawFace(false),3000)
+  const awake=face.map.image,closed=document.createElement('canvas')
+  closed.width=awake.width;closed.height=awake.height
+  drawFace(true)(closed.getContext('2d'),x=>(.1-x)*3000,z=>(.13-z)*3000,3000)
+  let nextBlink=performance.now()/1000+2
+  function blink(t){
+    if(t>nextBlink+.14)nextBlink=t+2.6+Math.random()*3
+    const frame=t>=nextBlink?closed:awake
+    if(face.map.image!==frame){face.map.image=frame;face.map.needsUpdate=true}
+  }
   face.roughness=.7;{const m=mat(살색,.7);m.emissive=new T.Color(살색);face.emissive=new T.Color(0xffffff);face.emissiveMap=face.map;m.emissiveIntensity=face.emissiveIntensity=.13}
   loft(head,skull,face,{from:0,to:PI,seg:40,rows:40});loft(head,skull,mat(살색,.7),{from:PI,to:2*PI,seg:28,rows:28})
   loft(head,[[-.0525,.0085,.003,.0935],[-.05,.0095,.0085,.0935],[-.044,.0065,.0085,.0935],[-.038,.002,.002,.095]],mat(0xf4b99c,.7),{n:2.1,seg:24,rows:16}).scale.set(.8*코,1,.8*코);head.children.at(-1).position.z=-.0495+.04*코
@@ -318,12 +333,30 @@ function dress(T,joints,{sex,wear,look='std',hair:cut}){
       ;[[l,leg0[0]],[q,leg0[1]]].forEach(([a,at0])=>{const u=min(1,abs(x-at0)/(.088*G)),d=side*max(0,HIP-z)*Math.tan(a)+(.071*G)*(1-u**3)/cos(a)+.006-abs(y),e=.014;push=max(push,d<=-e?0:d<e?(d+e)**2/(4*e):d)})
       at.setY(i,y+side*push*min(1,abs(y)*22)*min(1,(HIP+.06-z)/.06))}
     at.needsUpdate=true}}
+  // 등교 가방. 등판과 앞주머니를 따로 만들고 앉을 때 벗는다.
+  const pack=new T.Group()
+  root.add(pack)
+  if(bag){
+    const fabric=gym?0x344158:0x476479,accent=gym?배색[wear]:0xe9a64d
+    loft(pack,[[.93,.01,.01,-.153],[.94,.13,.064,-.153],[.98,.148,.079,-.153],[1.25,.14,.075,-.146],[1.33,.117,.064,-.134],[1.36,.07,.04,-.13],[1.37,.005,.004,-.13]],fabric,{n:4})
+    loft(pack,[[.977,.01,.002,-.224],[.99,.114,.03,-.224],[1.09,.119,.03,-.224],[1.124,.1,.023,-.224],[1.13,.01,.003,-.224]],0x253549,{n:5})
+    const bar=(x,y,z,w,d,h,col)=>put(pack,new T.BoxGeometry(w,d,h),col,x,y,z)
+    bar(0,-.255,1.08,.195,.004,.006,0x93a5ac)
+    bar(.081,-.259,1.064,.012,.006,.036,accent)
+    bar(0,-.225,1.223,.065,.009,.045,0xf6edce).rotation.y=.785
+    for(const s of [-1,1]){
+      bar(s*.009,-.232,1.223,.005,.004,.022,fabric)
+      const curve=new T.CatmullRomCurve3([[.1,-.15,1.3],[.108,-.04,1.427],[.105,.054,1.41],[.127,.094,1.24],[.155,.013,1.08],[.115,-.14,1.01]].map(([x,y,z])=>new T.Vector3(s*x,y,z)))
+      put(pack,new T.TubeGeometry(curve,28,.018,8),0x263246)
+    }
+  }
   const gait=g.GusanMotion.create({sy:몸.폭,sz:몸.키,skirt})
   return {sex,wear,look,scale:몸.키,hip:HIP*몸.키,eye:(girl?1.4:1.46),
     pose(seated){
+      pack.visible=bag&&!seated
       root.position.set(0,0,0);root.rotation.set(0,0,0);arms.forEach((o,i)=>{o.position.copy(arm0[i]);o.rotation.y=0});[legL,legR].forEach((l,i)=>{l.position.set(leg0[i],0,HIP);l.rotation.y=0});foot(0,0);foot(1,0);head.rotation.y=0
       if(drape)drape.scale.z=seated?.5:1
-      const t=performance.now()/1000,k=1+.008*sin(t*1.9);chest.scale.y=spine.scale.y=k;head.rotation.x=.012*sin(t*1.9+.6);head.rotation.z=.03*sin(t*.43)
+      const t=performance.now()/1000,k=1+.008*sin(t*1.9);blink(t);chest.scale.y=spine.scale.y=k;head.rotation.x=.012*sin(t*1.9+.6);head.rotation.z=.03*sin(t*.43)
     },
     // s = {dt, dist:이번 프레임에 간 거리(m), pace:빠르기(m/s), turn:도는 빠르기(rad/s), vz:오르내리는 빠르기, air, seat, held, free:팔을 다른 코드가 쓰는 중}
     walk(s){
