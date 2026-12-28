@@ -277,7 +277,7 @@ function dress(T,joints,{sex,wear,look='std',hair:cut}){
   }
 
   // ── 다리와 신발 ──
-  const G=girl?.93:1
+  const G=girl?.93:1,ANKLE=.4,ankles=[]
   for(const [leg,knee,s] of [[legL,kneeL,-1],[legR,kneeR,1]]){
     leg.position.set(s*(girl?.066:.073),0,HIP);knee.position.set(0,0,-.42)
     const t=holder(leg),k=holder(knee),pants=skirt?mat(교복.타이츠,.7):mat(c.하의)
@@ -285,37 +285,59 @@ function dress(T,joints,{sex,wear,look='std',hair:cut}){
       loft(t,[[-.445,.046,.05],[-.42,.048,.053],[-.3,.055,.061],[-.12,.066,.076],[0,.068,.082],[.05,.06,.075]],pants,{seg:32,rows:20})
       loft(k,[[-.41,.028,.031,-.002],[-.36,.029,.033,-.004],[-.22,.041,.048,-.008],[-.12,.043,.05,-.006],[-.02,.046,.051],[.015,.047,.052],[.045,.036,.04]],pants,{seg:32,rows:20})
     }else{
-      loft(t,[[-.445,.05*G,.054*G],[-.42,.0555*G,.06*G],[-.3,.062*G,.069*G],[-.12,.0715*G,.083*G],[0,.073*G,(gym?.09:.086)*G],[.05,.066*G,(gym?.086:.076)*G]],pants,{n:2.3,seg:32,rows:20})
-      loft(k,[[-.415,.047*G,.056*G,.004],[-.4,.048*G,.057*G,.003],[-.2,.0515*G,.058*G],[-.04,.0545*G,.0585*G],[.015,.0545*G,.0585*G],[.045,.04*G,.045*G]],pants,{n:2.3,seg:32,rows:20})
-      if(gym)loft(k,[[-.4,.0485*G,.0575*G,.003],[-.37,.0492*G,.0578*G,.002]],배색[wear],{n:2.3,rows:3,from:s>0?-.5:PI-.5,to:s>0?.5:PI+.5,seg:8,warp:v=>[v[0]*1.03,v[1],v[2]]})
+      loft(t,[[-.445,.05*G,.052*G],[-.42,.055*G,.057*G],[-.3,.061*G,.062*G],[-.12,.069*G,.064*G],[0,.071*G,(gym?.068:.065)*G],[.05,.064*G,(gym?.064:.060)*G]],pants,{n:2.3,seg:32,rows:20})
+      loft(k,[[-.415,.047*G,.055*G,.004],[-.4,.048*G,.056*G,.003],[-.2,.0515*G,.057*G],[-.04,.0545*G,.0565*G],[.015,.0545*G,.0565*G],[.045,.04*G,.045*G]],pants,{n:2.3,seg:32,rows:20})
+      if(gym)loft(k,[[-.4,.0485*G,.0565*G,.003],[-.37,.0492*G,.0568*G,.002]],배색[wear],{n:2.3,rows:3,from:s>0?-.5:PI-.5,to:s>0?.5:PI+.5,seg:8,warp:v=>[v[0]*1.03,v[1],v[2]]})
     }
+    const an=new T.Group();an.position.z=-ANKLE;an.userData.ankle=true;k.add(an);ankles.push(an);const up=l=>l.map(([z,...e])=>[z+ANKLE,...e])
     // 신발: 발등이 뒤에서 앞으로 낮아지는 모양 + 밑창
     const foot=[[-.447,.04,.118,.043],[-.435,.043,.123,.043],[-.415,.041,.115,.04],[-.393,.035,.08,.018],[-.37,.031,.045,-.004],[-.36,.029,.04,-.006]],toe=v=>{const u=(v[1]-.043)/.12;return [v[0]*(1+.13*u-.16*max(0,u)**6),v[1],v[2]]}
-    loft(k,foot.map(([z,w,d,y])=>[z,w*(girl?.92:1),d*(girl?.93:1),y]),mat(c.신발,gym?.75:.4),{n:2.4,seg:36,rows:20,warp:toe})
-    loft(k,[[-.462,.038,.12,.043],[-.46,.0445,.126,.043],[-.446,.0445,.126,.043],[-.444,.04,.12,.043]].map(([z,w,d,y])=>[z,w*(girl?.92:1),d*(girl?.93:1),y]),gym?0xdfe3e8:0x0f0e0e,{n:2.4,seg:36,rows:6,warp:toe})
-    if(gym)for(const e of [-1,1])loft(k,[[-.432,.0432,.05,.04],[-.408,.0405,.034,.028]].map(([z,w,d,y])=>[z,w*(girl?.94:1.015),d,y]),배색[wear],{seg:6,rows:4,from:e>0?-.35:PI-.35,to:e>0?.35:PI+.35,warp:toe})
+    loft(an,up(foot).map(([z,w,d,y])=>[z,w*(girl?.92:1),d*(girl?.93:1),y]),mat(c.신발,gym?.75:.4),{n:2.4,seg:36,rows:20,warp:toe})
+    loft(an,up([[-.462,.038,.12,.043],[-.46,.0445,.126,.043],[-.446,.0445,.126,.043],[-.444,.04,.12,.043]]).map(([z,w,d,y])=>[z,w*(girl?.92:1),d*(girl?.93:1),y]),gym?0xdfe3e8:0x0f0e0e,{n:2.4,seg:36,rows:6,warp:toe})
+    if(gym)for(const e of [-1,1])loft(an,up([[-.432,.0432,.05,.04],[-.408,.0405,.034,.028]]).map(([z,w,d,y])=>[z,w*(girl?.94:1.015),d,y]),배색[wear],{seg:6,rows:4,from:e>0?-.35:PI-.35,to:e>0?.35:PI+.35,warp:toe})
   }
   // 무릎길이 치마: 앞쪽에 맞주름 두 줄
   let drape=null,sway=()=>{}
   if(skirt){
     drape=new T.Group();drape.position.z=.98;root.add(drape)
     const fold=(v,a,t)=>{let f=0;for(const m of [PI*.36,PI*.64,PI*1.5]){const u=(a-m)/.05;f+=Math.exp(-u*u)}const k=1-(1-t)*(.055*f)+(1-t)*.012*cos(a*8);return [v[0]*k,v[1]*k,v[2]]}
-    loft(drape,[[-.475,.186,.168],[-.3,.17,.148],[-.16,.147,.12],[-.09,.131,.1],[0,.112,.08],[.03,.105,.074]],mat(c.하의,.9),{seg:240,rows:18,warp:fold})
+    loft(drape,[[-.475,.186,.168],[-.3,.17,.148],[-.16,.147,.12],[-.09,.128,.096],[0,.110,.078],[.03,.105,.074]],mat(c.하의,.9),{seg:240,rows:18,warp:fold})
     const at=drape.children[0].geometry.attributes.position,rest=at.array.slice()
-    sway=(l,q)=>{for(let i=0;i<at.count;i++){const x=rest[i*3],y=rest[i*3+1],h=max(0,.06-rest[i*3+2]),u=max(0,min(1,(x+.07)/.14)),a=sin(l)*(1-u)+sin(q)*u,o=max(-.02,y>0?max(sin(l)*(x<.09?1:0),sin(q)*(x>-.09?1:0),0)*.35+max(0,a)*.65:-(min(sin(l)*(x<.09?1:0),sin(q)*(x>-.09?1:0),0)*.35+min(0,a)*.65));at.setY(i,y+sign(y)*o*h*min(1,abs(y)*14))}at.needsUpdate=true}
+    // 치마는 허벅지에 닿는 만큼만 밀리고, 가운데와 옆으로 갈수록 완만하게 퍼진다
+    sway=(l,q)=>{for(let i=0;i<at.count;i++){const x=rest[i*3],y=rest[i*3+1],h=max(0,.02-.12-rest[i*3+2]);let push=0
+      for(const [a,at0] of [[l,-.066],[q,.066]]){const u=min(1,abs(x-at0)/.17),d=sign(y)*min(h,.43*cos(a))*Math.tan(max(-.7,min(1.05,a)))+.088*(1-u*u*.6)/cos(a)+.014+.05*max(0,a-.5)-abs(y)-.13*u*u*u,e=.05;push=max(push,d<=-e?0:d<e?(d+e)**2/(4*e):d)}
+      at.setY(i,y+sign(y)*push*min(1,abs(y)*14)*max(0,min(1,(-.085-rest[i*3+2])/.05)))}at.needsUpdate=true}
   }
   // 숨쉬기와 걸음: 팔꿈치와 무릎을 자연스럽게 굽힌다
-  const chest=root.children[0],spine=root.children[1]
+  const chest=root.children[0],spine=root.children[1],arms=[armL,armR],arm0=arms.map(o=>o.position.clone()),leg0=[legL.position.x,legR.position.x],pivot=new T.Vector3()
+  const foot=(i,a)=>{ankles[i].rotation.x=a;for(const o of [kneeL,kneeR][i].children)if(o.userData.ankle)o.rotation.x=a}     // 신발장에서 신은 운동화도 함께
+  // 윗옷 자락: 허벅지가 앞뒤로 나가면 그만큼 밀려 들린다(바지가 옷을 뚫지 않게)
+  const hems=skirt?[]:[chest,spine].map(o=>{const at=o.geometry.attributes.position,list=[];for(let i=0;i<at.count;i++)if(at.getZ(i)<HIP+.06)list.push([i,at.getX(i),at.getY(i),at.getZ(i)]);return {at,list}})
+  const flap=(l,q)=>{for(const {at,list} of hems){for(const [i,x,y,z] of list){
+      const side=y<0?-1:1;let push=0
+      ;[[l,leg0[0]],[q,leg0[1]]].forEach(([a,at0])=>{const u=min(1,abs(x-at0)/(.088*G)),d=side*max(0,HIP-z)*Math.tan(a)+(.071*G)*(1-u**3)/cos(a)+.006-abs(y),e=.014;push=max(push,d<=-e?0:d<e?(d+e)**2/(4*e):d)})
+      at.setY(i,y+side*push*min(1,abs(y)*22)*min(1,(HIP+.06-z)/.06))}
+    at.needsUpdate=true}}
+  const gait=g.GusanMotion.create({sy:몸.폭,sz:몸.키,skirt})
   return {sex,wear,look,scale:몸.키,hip:HIP*몸.키,eye:(girl?1.4:1.46),
     pose(seated){
+      root.position.set(0,0,0);root.rotation.set(0,0,0);arms.forEach((o,i)=>{o.position.copy(arm0[i]);o.rotation.y=0});[legL,legR].forEach((l,i)=>{l.position.set(leg0[i],0,HIP);l.rotation.y=0});foot(0,0);foot(1,0);head.rotation.y=0
       if(drape)drape.scale.z=seated?.5:1
       const t=performance.now()/1000,k=1+.008*sin(t*1.9);chest.scale.y=spine.scale.y=k;head.rotation.x=.012*sin(t*1.9+.6);head.rotation.z=.03*sin(t*.43)
     },
-    walk(q,seated,held){
-      if(drape&&!seated){legL.rotation.x*=.6;legR.rotation.x*=.6}
-      sway(seated?0:legL.rotation.x,seated?0:legR.rotation.x)
-      elbows[0].rotation.x=held?.35:seated?.5:.16+max(0,-q)*.9;elbows[1].rotation.x=held?.35:seated?.5:.16+max(0,q)*.9
-      if(!seated){kneeL.rotation.x=min(0,q)*1.05;kneeR.rotation.x=min(0,-q)*1.05}
+    // s = {dt, dist:이번 프레임에 간 거리(m), pace:빠르기(m/s), turn:도는 빠르기(rad/s), vz:오르내리는 빠르기, air, seat, held, free:팔을 다른 코드가 쓰는 중}
+    walk(s){
+      const m=gait.step(s),X=m.shift/몸.폭,Z=m.bob/몸.키,tilt=root.rotation
+      if(s.seat){sway(0,0);flap(0,0);for(const e of elbows)e.rotation.x=s.held?.35:.5;return}
+      root.position.set(X,0,Z)
+      // 윗몸은 골반을 축으로 기울고 비튼다
+      tilt.order='ZXY';tilt.set(-m.lean,m.roll,m.twist);pivot.set(0,0,HIP);root.position.add(pivot).sub(pivot.applyEuler(tilt))
+      arms.forEach((o,i)=>{o.position.copy(arm0[i]).applyEuler(tilt).add(root.position)})
+      head.rotation.x+=m.head.x;head.rotation.y=m.head.y;head.rotation.z+=m.head.z
+      ;[[legL,kneeL,m.L,0],[legR,kneeR,m.R,1]].forEach(([l,k,q,i])=>{l.position.set(leg0[i]+X,0,HIP+Z);l.rotation.x=q.hip;l.rotation.y=q.out;k.rotation.x=q.knee;foot(i,q.ankle)})
+      sway(m.L.hip+m.lean,m.R.hip+m.lean);flap(m.L.hip+m.lean,m.R.hip+m.lean)
+      if(!s.free&&!s.held){armL.rotation.x=m.armL.x;armL.rotation.y=m.armL.y;armR.rotation.x=m.armR.x;armR.rotation.y=m.armR.y}
+      if(!s.free){elbows[0].rotation.x=s.held?.35:m.armL.elbow;elbows[1].rotation.x=s.held?.35:m.armR.elbow}
     }}
 }
 g.GusanStudent={dress,saved,save,name:v=>체형[v.sex].이름+' · '+옷[v.wear]+' · '+(머리[v.sex][v.hair]||Object.values(머리[v.sex])[0])+' · '+비율[v.look].이름,

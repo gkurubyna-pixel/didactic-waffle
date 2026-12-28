@@ -106,9 +106,10 @@ window.gusanActivities=(c,game)=>{
 
 const styles=[['기본',0x555f73,0xe2ecf7],['민트 러너',0x10ac97,0x082751],['레드 하이탑',0xd53331,0xffcd47],['블루 스니커즈',0x3258c4,0xb1ffff],['라일락',0x9c64d4,0xffcaee]]
 function outfit(c,k){
- const pair=[3,6].map(n=>k.group(c.groups[c.H+n]))
+ // 발목에 맞춰 함께 움직이도록 발목 높이에 붙인다.
+ const pair=[3,6].map(n=>{const ankle=k.group(c.groups[c.H+n]);ankle.position.z=-.4;ankle.userData.ankle=true;return k.group(ankle)})
  // 학생 발 크기에 맞춘다.
- for(const g of pair){g.scale.set(.44,.68,.8);g.position.z=-.098}
+ for(const g of pair){g.scale.set(.44,.68,.8);g.position.z=.302}
  let current
  function wear(i){
   current=i

@@ -7,7 +7,7 @@ sys.path.insert(0, str(S)); sys.dont_write_bytecode = True
 from rooms import 방
 읽기 = lambda p: (S / p).read_text(encoding='utf-8')
 목록 = json.loads(읽기('rooms/catalog.json'))
-공통 = ['js/three.min.js', 'js/room-tools.js', 'js/student.js']
+공통 = ['js/three.min.js', 'js/room-tools.js', 'js/motion.js', 'js/student.js']
 끝 = ['js/engine.js']
 def 안전(t): return t.replace('</', '<\\/')          # <script> 안에서도 깨지지 않게
 def 자료(id, 함께):
@@ -31,7 +31,7 @@ def 크기(m):      # 복도가 붙은 방은 복도를 뺀 크기
     return f"{w:g} × {d:g}" + (f" × {m['height']:g}" if 'height' in m else '') + ' m' + (f" · {m['unitsNote'] + ' ' if 'unitsNote' in m else ''}{m['units']:g}칸" if 'units' in m else '')
 def 설명(id, js):
     m = 목록[id]; _, 기능, 활동, 소개 = 방[id]
-    표 = {'js/three.min.js': '3D 라이브러리(three.js, MIT)', 'js/room-tools.js': '방 기능 버튼 틀', 'js/student.js': '학생 캐릭터(교복·체육복)',
+    표 = {'js/three.min.js': '3D 라이브러리(three.js, MIT)', 'js/room-tools.js': '방 기능 버튼 틀', 'js/student.js': '학생 캐릭터(교복·체육복)', 'js/motion.js': '걷기·달리기 동작 계산',
          'js/engine.js': '이동·충돌·카메라 공통 엔진', f'data/{id}.js': '방 자료: 가구 위치·크기·색', 'activities/core.js': '체험 활동 공통 틀'}
     return '\r\n'.join([f"구산고 3D · {m['name']}", '', 'index.html을 더블클릭하면 열립니다. 크롬이나 엣지를 쓰세요. 인터넷이 없어도 됩니다.', '',
         f'크기(가로 × 세로 × 높이): {크기(m)}', f'할 수 있는 것: {소개}', '', '[파일]'] +

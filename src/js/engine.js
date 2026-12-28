@@ -56,7 +56,7 @@ hdGrad.addColorStop(0,'#fff');hdGrad.addColorStop(.44,'#ffffffae');hdGrad.addCol
 hdCtx.fillStyle=hdGrad;hdCtx.fillRect(0,0,128,128)
 shadow.scale.set(1.12,.92,1);shadow.material.map=new T.CanvasTexture(hdShadow);shadow.material.depthWrite=false
 shadow.material.polygonOffset=true;shadow.material.polygonOffsetFactor=-1;shadow.material.polygonOffsetUnits=-1
-let x,y,z,v,face,yaw,pitch,mode,held,walls,zoom,step=0,jx=0,jy=0,run=false,msg='',until=0
+let x,y,z,v,face,yaw,pitch,mode,held,walls,zoom,jx=0,jy=0,run=false,msg='',until=0
 let activity=null,roomFeature=null,seatFacing=0,orbitY;
 let seat=null,stored=false,spin=false,angle=0,rot=0
 if(!custom&&Object.hasOwn(rooms,other)){
@@ -601,7 +601,7 @@ try{
 }catch{reset()}
 
 let last=performance.now()
-let strideBlend=0,runBlend=0
+let oldFace=0,turn=0
 function frame(now){
  if(activity?.paused()){last=now;requestAnimationFrame(frame);return}
  if(playingMusic?.()){last=now;requestAnimationFrame(frame);return}
@@ -637,15 +637,10 @@ function frame(now){
  }else {dx=dy=0;face=cls?0:seatFacing}
  // 충돌 처리 후 실제 보행 거리로 팔과 다리를 교차시킨다.
  const travelled=hypot(x-oldX,y-oldY)
- const pace=dt>0&&!seat&&!v?min(4,travelled/dt):0
- const blend=1-Math.exp(-dt*15)
- strideBlend+=(min(1,pace/1.65)-strideBlend)*blend
- runBlend+=(max(0,(pace-2.1)/1.9)-runBlend)*blend
- if(pace>0)step=(step+travelled*(4.65-1.24*max(0,(pace-2.1)/1.9)))%(2*Math.PI)
- let q=seat?0:v?.5:sin(step)*strideBlend*(.46+.16*runBlend)
+ const pace=dt>0&&!seat?min(6,travelled/dt):0,q=0
  hero.position.set(x,y,z);if(held||seat||mode!==2||hdView!==mode||hdPos.distanceToSquared(hero.position)>1)hero.rotation.z=-face
  else hero.rotation.z+=Math.atan2(sin(-face-hero.rotation.z),cos(-face-hero.rotation.z))*(1-Math.exp(-19*dt));hero.visible=mode!==1
- groups[H+1].rotation.x=held?.95:-q;groups[H+4].rotation.x=held?.95:q;groups[H+2].rotation.x=q;groups[H+5].rotation.x=-q
+ groups[H+1].rotation.x=groups[H+4].rotation.x=held?.95:0;groups[H+2].rotation.x=groups[H+5].rotation.x=0
  student.pose(!!seat)
  // 앉은키를 의자 높이에 맞춘다.
  if(seat)hero.position.z-=student.hip-.70
@@ -654,7 +649,8 @@ function frame(now){
   groups[H+3].rotation.x=groups[H+6].rotation.x=seat?-Math.PI/2:0
   if(seat){groups[H+2].rotation.x=groups[H+5].rotation.x=Math.PI/2;groups[H+1].rotation.x=groups[H+4].rotation.x=.68}
   roomFeature.update?.(dt,now)
- } student.walk(q,!!seat,!!held)
+ } if(dt>0){const d=-hero.rotation.z-oldFace;turn=Math.atan2(sin(d),cos(d))/dt;oldFace=-hero.rotation.z}
+ student.walk({dt,dist:seat?0:travelled,pace,turn,vz:v,air:!!v,seat:!!seat,held:!!held})
 
  shadow.position.set(x,y,ground(x,y)+.009)
  if(roomFeature?.tilt)shadow.rotation.x=shadow.position.z<roomFeature.floor(x,y)+.012?roomFeature.tilt(y):0
