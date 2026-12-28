@@ -316,6 +316,7 @@ g.GusanExterior=function(canvas,{hero=false}={}){
   paint(rect(1750,72,2262,932),L1,색.모래)
   const sand=L1+lift
   paint(ring(1329,352,74,78),L1,색.잔디);paint(ring(1322,352,30,34),L1,'#cfc8bc');paint(rect(1010,420,1198,t2-4),L1,색.잔디);paint(rect(1050,455,1170,545),L1,'#dad6cd')
+  const yardZ=L1+lift
   // 부지 가장자리: 옹벽, 가야로 쪽 비탈
   const level=(x,y)=>y>1289?(x>1315?0:LOW):x>2299?(y<938?L1:0):x<406?mix(L1,LOW,clamp((y-715)/575)):L1
   SITE.forEach(([x0,y0],i)=>{const [x1,y1]=SITE[(i+1)%SITE.length],n=Math.ceil(hypot(x1-x0,y1-y0)/40);for(let k=0;k<n;k++){
@@ -324,6 +325,35 @@ g.GusanExterior=function(canvas,{hero=false}={}){
   for(let z=LOW+22;z<0;z+=6)wall(1315,1290.6,2300,1290.6,z,z+.8,'#8f8a80')
   const slope=LOW*.52;G.quad([X(1400),Y(1291),slope],[X(2300),Y(1291),slope],[X(2300),Y(1343),LOW+1],[X(1400),Y(1343),LOW+1],'#5d8f49');G.tri([X(1315),Y(1291),LOW+1],[X(1400),Y(1291),slope],[X(1400),Y(1343),LOW+1],'#5d8f49')
   paint(rect(478,1290,1400,1343),LOW+.6,'#6f9f57');paint(rect(405,1286,478,1347),LOW+.8,'#cfc8bc')
+  // 가야로 정문. 차량 통로와 오른쪽 보행 통로를 나누는 석재 문주
+  {
+    const stone='#dedbd7', trim='#292632', metal='#7e8288'
+    const block=(a,b,h,t,c,y=1310,d=8)=>S.box(a,b,y,y+d,LOW+h,LOW+t,c)
+    paint(rect(380,1290,539,1347),LOW+1,'#bc9990')
+    paint(rect(405,1289,466,1348),LOW+1.2,색.아스팔트)
+    for(let x=406;x<465;x+=6)paint(rect(x,1322,x+3,1333),LOW+1.4,'#eeeae0')
+    for(const [x,s] of [[405,-1],[466,1],[529,-1]]){
+      const panel=(a,b,h,t,c,y,d)=>block(x+min(s*a,s*b),x+max(s*a,s*b),h,t,c,y,d)
+      panel(8,20,0,4,trim)
+      panel(8,20,4,22,stone)
+      panel(0,9,13,22,stone)
+      panel(6,13,3,30,trim,1309,10)
+      panel(13,20,4,29,stone)
+      for(let h=8;h<29;h+=4)panel(h>=16&&h<=20?0:8,20,h,h+.12,'#969395',1318,.1)
+      for(let i=0;i<14;i++)panel(6+i,7+i,28.9,33-i*.29,i<7?trim:stone)
+      panel(14,17,15,23,'#285853',1318,.4)
+    }
+    for(const [a,b] of [[405,466],[478,517]]){
+      for(let x=a;x<b;x+=3){
+        block(x,x+.45,1,10,metal,1313,.6)
+        for(const [l,r] of [[3,7],[7,3],[9,11],[11,9]]){
+          const p=(u,v)=>[X(u),Y(1313.7),LOW+v]
+          S.quad(p(x,l),p(x+3,r),p(x+3,r+.5),p(x,l+.5),metal)
+        }
+      }
+      block(a,b,2,2.6,metal,1313,.8)
+    }
+  }
   // 보도 옆 벽화
   const pop=['#e9b44c','#d9583f','#3f7fb8','#7fb7a4','#e58f6a'],dice=random(77);for(let x=640;x<2300;x+=52){G.box(x,x+52,1343,1346,LOW,LOW+15,'#f0ece4');const w=8+dice()*26,o=x+dice()*22;G.box(o,o+w,1345.8,1346.6,LOW+3+dice()*3,LOW+8+dice()*5,pop[floor(dice()*5)])}
   // 골대, 농구대, 정자
@@ -333,6 +363,14 @@ g.GusanExterior=function(canvas,{hero=false}={}){
     for(const e of [-20,20])for(const f of [-20,20])S.box(x+e-1.8,x+e+1.8,y+f-1.8,y+f+1.8,L1,L1+22,'#6b4a35')
     const q=rect(x-28,y-28,x+28,y+28).map(p=>[X(p[0]),Y(p[1]),L1+21]);q.forEach((p,k)=>S.tri(p,q[(k+1)%4],[X(x),Y(y),L1+37],k%2?'#9b5b3a':'#b06c46'))
   }
+  // 뒤뜰 오른쪽 정자 아래 벤치와 그 앞 급식 자리
+  const yardX=1132,yardY=526
+  for(const x of [1123,1141]){
+    S.box(x-1,x+1,501,506,yardZ,yardZ+3.5,'#384450')
+    S.box(x-1,x+1,500,501,yardZ,yardZ+7,'#384450')
+  }
+  for(let i=0;i<3;i++)S.box(1120,1144,501+i*2,502.8+i*2,yardZ+3.4,yardZ+4,'#97603e','#c28a58')
+  S.box(1120,1144,501,502,yardZ+5,yardZ+7,'#a56b45')
   S.mesh(true);G.mesh(true)
 
   // 초록 울타리
@@ -422,7 +460,7 @@ g.GusanExterior=function(canvas,{hero=false}={}){
   for(let i=0;i<(phone?6000:13000);i++){const near=i%5,x=near?-2300+w()*6600:A0+w()*AS,y=near?-2600+w()*3950:A0+w()*6000,r=near?30+w()*24:44+w()*26;if(!wooded(x,y)||!free(x,y))continue;const pine=w()<.42;plant(x,y,land(x,y),r,(pine?pines:greens)[floor(w()*(pine?3:5))],pine?1.35:1)}
   for(let i=0;i<260;i++){const x=-1700+w()*4100,y=1600+w()*2200;if(free(x,y))plant(x,y,land(x,y),10+w()*9,greens[floor(w()*5)])}      // 아파트 단지 조경
   for(let i=0;i<260;i++){const x=2360+w()*1500,y=-300+w()*1500;if(free(x,y))plant(x,y,land(x,y),10+w()*22,greens[floor(w()*5)])}
-  for(let i=0;i<22;i++)plant(1420+i*40,1308+w()*18,slope*.7,7+w()*6,greens[floor(w()*5)]);for(let i=0;i<20;i++)plant(500+i*42,1312+w()*16,LOW,10+w()*7,greens[floor(w()*5)])
+  for(let i=0;i<22;i++)plant(1420+i*40,1308+w()*18,slope*.7,7+w()*6,greens[floor(w()*5)]);for(let i=0;i<20;i++)plant(554+i*42,1312+w()*16,LOW,10+w()*7,greens[floor(w()*5)])
   for(let i=0;i<24;i++)plant(1825+i*19.5,1258+w()*14,0,8+w()*6,['#7da84d','#8fb457','#5f9446'][i%3]);for(let i=0;i<17;i++)plant(2283,230+i*42,L1,11+w()*8,['#7da84d','#5f9446'][i%2])
   for(const [x,y,r] of [[1300,300,17],[1352,322,16],[1372,372,15],[1318,402,16],[1268,362,14],[1392,292,14],[1232,432,15],[1168,560,18],[1128,578,17],[1178,592,15],[1058,566,16],[1022,592,15],[1212,492,13]])plant(x,y,L1,r,greens[r%5])
   for(let i=0;i<30;i++){const y=160+i*23;if(y<480||y>600)plant(1712+w()*24,y,L1-3,7+w()*8,greens[floor(w()*5)],.9)}for(const y of [1000,1050,1085])plant(1712,y,0,14,greens[1])
@@ -450,7 +488,7 @@ g.GusanExterior=function(canvas,{hero=false}={}){
     const x=1480+kid()*290,y=1225+kid()*50
     if(x>=1735||y>=b.s+8)entrance.push([x,y,i*2])
   }
-  const yardX=1310,yardY=478
+
   // student.js의 교복과 두 체육복을 전경용으로 축소한 옷감. 가운데가 앞섶이다.
   function jackets(accent){
     const cloth=document.createElement('canvas')
@@ -506,10 +544,10 @@ g.GusanExterior=function(canvas,{hero=false}={}){
         n++
       }
     }
-    function student(i,pos,z,phase=null,watch=false){
+    function student(i,pos,z,phase=null,watch=false,feed=false){
       const run=phase!==null,step=run?sin(phase):0
       const [x,y,a]=pos,piece=model(x,y,z,a)
-      const bob=run?.48*step*step:.07*sin(t*2+i)
+      const bob=feed?-4+.08*sin(2*t):run?.48*step*step:.07*sin(t*2+i)
       const gym=z===sand,navy=gym?'#20232f':'#1b2032',skin='#f7d2b7'
       const trim=i%2?'#1f55d8':'#b4d62a',skirt=!gym&&i%2
       const pants=gym?navy:skirt?'#23232a':'#b5a38e'
@@ -531,6 +569,22 @@ g.GusanExterior=function(canvas,{hero=false}={}){
       if(i%2)piece(-1.25,0,12+bob,1.1,1.6,1.85,'#34232a',-.35)
       for(const side of [-1,1]){
         piece(2.22,side*.62,(watch?11.85:12.4)+bob,.16,.14,.21,'#322535')
+        if(feed){
+          // 무릎을 굽히고 두 손을 그릇 위로 내민다.
+          piece(1.28,side,2.35,1,.82,1.93,pants,1.48)
+          piece(1.46,side,1.47,.76,.78,1.65,pants,.92)
+          piece(.95,side,.55,1.34,.8,.57,'#1d1a1a')
+          const pour=.5+.5*sin(2*t+side*PI/2)
+          piece(.69,side*2.06,5.24,.74,.7,1.86,navy,-.35)
+          piece(2.4,side*2.06,3.85+.38*pour,.62,.64,1.74,navy,-1.23-.29*pour)
+          piece(3.9,side*2.06,3.38+.77*pour,.67,.63,.58,skin)
+          piece(4.44,side*2.06,3.31+.77*pour,.78,.59,.25,'#f1cc85',.54-.6*pour)
+          for(let j=0;j<4;j++){
+            const u=(t*2.8+j/4)%1,r=max(.0001,.13*clamp((.52-pour)*7))
+            piece(4.99,side*2.06+.13*sin(j*4),2.98-2.11*u*u,r,r,r,'#8d4c21')
+          }
+          continue
+        }
         const swing=side*step,foot=3*swing,lift=run?2*max(0,-side*cos(phase)):0
         const knee=1.5*swing+lift*.8
         piece(knee/2,side,5+bob,.87,.85,2.12,pants,-Math.atan2(knee,3))
@@ -556,40 +610,47 @@ g.GusanExterior=function(canvas,{hero=false}={}){
     entrance.forEach((p,i)=>student(i,p,1.1))
     friends.forEach((p,i)=>student(i,p,sand))
     plaza.forEach(([x,y,a],i)=>student(i,[x,y,a+.16*sin(t+i)],square))
-    // 뒤뜰 한쪽에서 두 학생이 고양이를 지켜본다.
-    for(const [i,dx] of [-14,-4].entries()){
-      student(i,[yardX+dx,yardY-14,Math.atan2(14,-dx)+.1*sin(t*2+i)],L1,null,true)
-    }
-    // 두 마리가 번갈아 뛰어들고 앞발을 내민다.
+    student(1,[yardX-12,yardY-11,1.03],yardZ,null,true)
+    student(0,[yardX,yardY-5/K,PI/2],yardZ,null,true,true)
+    // 각자 그릇에서 먹다가 번갈아 고개를 든다.
     for(const side of [-1,1]){
-      const phase=2.3*t+(side>0?PI:0),reach=max(0,sin(phase)),hop=.85*max(0,sin(2*phase))*reach
+      const phase=2.3*t+(side>0?PI:0)
+      const dip=clamp(.75+sin(phase*.62)*.81)*(.96+.04*sin(phase*4))
+      const bowl=model(yardX+side*2.06/K,yardY,yardZ,0)
+      bowl(0,0,.29,1.38,1.38,.42,side<0?'#53aab1':'#ec8260')
+      bowl(0,0,.61,1.18,1.18,.16,'#fff5da')
+      for(let j=0;j<18;j++){
+        const r=.85*sqrt(j/18)
+        bowl(r*cos(j*2.4),r*sin(j*2.4),.77-.15*r,.2,.18,.16,j%2?'#985427':'#bc7634')
+      }
       const white='#fff5df',ginger='#f19035',ink='#393437',calico=side>0,fur=calico?white:ginger
-      const cat=model(yardX+side*(5.4-3.25*reach),yardY+side*1.4*sin(1.6*t),L1,side<0?.24*sin(t):PI+.24*sin(t))
+      const cat=model(yardX+side*4.75/K,yardY+.45,yardZ,side<0?-.12:PI+.12)
+      const head=(u,v,h,...rest)=>cat(u+.18*dip,v,h-dip*(.83+.22*(u-1.4)),...rest)
       cat(0,.35,.06,2.5,1.1,.05,'#9c9388')
-      cat(0,0,1.6+hop,1.85,.94,.91,fur)
-      cat(1.43,0,2.34+hop,1.04,1.08,1,fur)
-      cat(2.18,0,2.07+hop,.42,.7,.42,white)
-      cat(2.59,0,2.26+hop,.12,.16,.1,'#bc6962')
+      cat(0,0,1.6,1.85,.94,.91,fur)
+      head(1.43,0,2.34,1.04,1.08,1,fur)
+      head(2.18,0,2.07,.42,.7,.42,white)
+      head(2.59,0,2.26,.12,.16,.1,'#bc6962')
       for(const k of [-1,1]){
         // 삼색이의 양쪽 귀와 등, 옆구리 무늬
         const ear=calico&&k>0?ink:ginger
         if(calico){
-          cat(1.33,k*.58,2.75+hop,.71,.53,.6,ear)
-          cat(-.82,k*.35,1.97+hop,.78,.57,.54,k<0?ink:ginger)
-          cat(.32,k*.68,1.83+hop,.55,.31,.51,k<0?ginger:ink)
+          head(1.33,k*.58,2.75,.71,.53,.6,ear)
+          cat(-.82,k*.35,1.97,.78,.57,.54,k<0?ink:ginger)
+          cat(.32,k*.68,1.83,.55,.31,.51,k<0?ginger:ink)
         }else{
-          for(const u of [-.85,-.27,.3])cat(u,k*.53,2.08+hop,.13,.34,.38,'#bd5d22',-.18)
+          for(const u of [-.85,-.27,.3])cat(u,k*.53,2.08,.13,.34,.38,'#bd5d22',-.18)
         }
-        cat(1.4,k*.63,3.12+hop,.46,.4,.55,ear,-.25)
-        cat(1.32,k*.76,3.54+hop,.24,.21,.42,ear,-.24)
-        cat(2.34,k*.43,2.55+hop,.13,.13,.18,'#171820')
+        head(1.4,k*.63,3.12,.46,.4,.55,ear,-.25)
+        head(1.32,k*.76,3.54,.24,.21,.42,ear,-.24)
+        head(2.34,k*.43,2.55,.13,.13,.18,'#171820')
         for(const leg of [-1,1]){
-          const paw=leg>0&&k===side?reach:0
-          cat(leg*1.05+.52*paw,k*.52,.89+hop+.52*paw,.33,.32,.81,fur,-paw)
-          cat(leg*1.05+.14+1.06*paw,k*.52,.25+hop+.98*paw,.43,.33,.26,white)
+          const paw=leg>0?.14*dip:0
+          cat(leg*1.05+.52*paw,k*.52,.89+.52*paw,.33,.32,.81,fur,-paw)
+          cat(leg*1.05+.14+1.06*paw,k*.52,.25+.98*paw,.43,.33,.26,white)
         }
       }
-      for(let j=0;j<9;j++)cat(-1.35-.94*sin(j*.32),.54*j/8*sin(phase),1.65+hop+j*.28,.29,.28,.38,j>6?white:calico&&j<4?ink:ginger)
+      for(let j=0;j<9;j++)cat(-1.35-.94*sin(j*.32),.54*j/8*sin(phase),1.65+j*.28,.29,.28,.38,j>6?white:calico&&j<4?ink:ginger)
     }
     skirts.instanceMatrix.needsUpdate=true
     for(const suit of suits)suit.instanceMatrix.needsUpdate=true
@@ -615,9 +676,15 @@ g.GusanExterior=function(canvas,{hero=false}={}){
     cam.updateProjectionMatrix();draw(performance.now())
   }
   function draw(now){
-    const t=still?0:now/1000,a=yaw+(hero?.1*sin(t*.12):0),d=dist*max(1,1.35/cam.aspect)
+    const t=still?0:now/1000,a=yaw+(hero?.1*sin(t*.12):0),frame=max(1,1.35/cam.aspect)
+    // 세로 화면의 근접 시점은 나무 뒤로 물러나지 않고 화각을 넓힌다.
+    const portrait=clamp((1-cam.aspect)*3)*clamp((70-dist)/20)
+    // 정문은 길 건너 건물 안까지 물러나지 않도록 한다.
+    const gate=clamp((aim[1]-Y(1100))/(Y(1314)-Y(1100)))*clamp((260-dist)/80)
+    const d=dist*mix(mix(frame,1,gate),.57,portrait)
+    const zoom=mix(mix(1,1/max(1,1.55/cam.aspect),gate),.57/max(1,.86/cam.aspect),portrait)
     const near=clamp(dist*.12,1,60)
-    if(cam.near!==near){cam.near=near;cam.updateProjectionMatrix()}
+    if(cam.near!==near||cam.zoom!==zoom){cam.near=near;cam.zoom=zoom;cam.updateProjectionMatrix()}
     cam.position.set(aim[0]+d*sin(a)*cos(pitch),aim[1]-d*cos(a)*cos(pitch),aim[2]+d*sin(pitch));cam.lookAt(...aim);sky.position.copy(cam.position);drive(t);recess(t);ren.render(scene,cam)
   }
   if(!hero){
