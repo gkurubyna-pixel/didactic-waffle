@@ -324,6 +324,35 @@ g.GusanExterior=function(canvas,{hero=false}={}){
   for(let z=LOW+22;z<0;z+=6)wall(1315,1290.6,2300,1290.6,z,z+.8,'#8f8a80')
   const slope=LOW*.52;G.quad([X(1400),Y(1291),slope],[X(2300),Y(1291),slope],[X(2300),Y(1343),LOW+1],[X(1400),Y(1343),LOW+1],'#5d8f49');G.tri([X(1315),Y(1291),LOW+1],[X(1400),Y(1291),slope],[X(1400),Y(1343),LOW+1],'#5d8f49')
   paint(rect(478,1290,1400,1343),LOW+.6,'#6f9f57');paint(rect(405,1286,478,1347),LOW+.8,'#cfc8bc')
+  // 가야로 정문. 차량 통로와 오른쪽 보행 통로를 나누는 석재 문주
+  {
+    const stone='#dedbd7', trim='#292632', metal='#7e8288'
+    const block=(a,b,h,t,c,y=1310,d=8)=>S.box(a,b,y,y+d,LOW+h,LOW+t,c)
+    paint(rect(380,1290,539,1347),LOW+1,'#bc9990')
+    paint(rect(405,1289,466,1348),LOW+1.2,색.아스팔트)
+    for(let x=406;x<465;x+=6)paint(rect(x,1322,x+3,1333),LOW+1.4,'#eeeae0')
+    for(const [x,s] of [[405,-1],[466,1],[529,-1]]){
+      const panel=(a,b,h,t,c,y,d)=>block(x+min(s*a,s*b),x+max(s*a,s*b),h,t,c,y,d)
+      panel(8,20,0,4,trim)
+      panel(8,20,4,22,stone)
+      panel(0,9,13,22,stone)
+      panel(6,13,3,30,trim,1309,10)
+      panel(13,20,4,29,stone)
+      for(let h=8;h<29;h+=4)panel(h>=16&&h<=20?0:8,20,h,h+.12,'#969395',1318,.1)
+      for(let i=0;i<14;i++)panel(6+i,7+i,28.9,33-i*.29,i<7?trim:stone)
+      panel(14,17,15,23,'#285853',1318,.4)
+    }
+    for(const [a,b] of [[405,466],[478,517]]){
+      for(let x=a;x<b;x+=3){
+        block(x,x+.45,1,10,metal,1313,.6)
+        for(const [l,r] of [[3,7],[7,3],[9,11],[11,9]]){
+          const p=(u,v)=>[X(u),Y(1313.7),LOW+v]
+          S.quad(p(x,l),p(x+3,r),p(x+3,r+.5),p(x,l+.5),metal)
+        }
+      }
+      block(a,b,2,2.6,metal,1313,.8)
+    }
+  }
   // 보도 옆 벽화
   const pop=['#e9b44c','#d9583f','#3f7fb8','#7fb7a4','#e58f6a'],dice=random(77);for(let x=640;x<2300;x+=52){G.box(x,x+52,1343,1346,LOW,LOW+15,'#f0ece4');const w=8+dice()*26,o=x+dice()*22;G.box(o,o+w,1345.8,1346.6,LOW+3+dice()*3,LOW+8+dice()*5,pop[floor(dice()*5)])}
   // 골대, 농구대, 정자
@@ -424,7 +453,7 @@ g.GusanExterior=function(canvas,{hero=false}={}){
   for(let i=0;i<(phone?6000:13000);i++){const near=i%5,x=near?-2300+w()*6600:A0+w()*AS,y=near?-2600+w()*3950:A0+w()*6000,r=near?30+w()*24:44+w()*26;if(!wooded(x,y)||!free(x,y))continue;const pine=w()<.42;plant(x,y,land(x,y),r,(pine?pines:greens)[floor(w()*(pine?3:5))],pine?1.35:1)}
   for(let i=0;i<260;i++){const x=-1700+w()*4100,y=1600+w()*2200;if(free(x,y))plant(x,y,land(x,y),10+w()*9,greens[floor(w()*5)])}      // 아파트 단지 조경
   for(let i=0;i<260;i++){const x=2360+w()*1500,y=-300+w()*1500;if(free(x,y))plant(x,y,land(x,y),10+w()*22,greens[floor(w()*5)])}
-  for(let i=0;i<22;i++)plant(1420+i*40,1308+w()*18,slope*.7,7+w()*6,greens[floor(w()*5)]);for(let i=0;i<20;i++)plant(500+i*42,1312+w()*16,LOW,10+w()*7,greens[floor(w()*5)])
+  for(let i=0;i<22;i++)plant(1420+i*40,1308+w()*18,slope*.7,7+w()*6,greens[floor(w()*5)]);for(let i=0;i<20;i++)plant(554+i*42,1312+w()*16,LOW,10+w()*7,greens[floor(w()*5)])
   for(let i=0;i<24;i++)plant(1825+i*19.5,1258+w()*14,0,8+w()*6,['#7da84d','#8fb457','#5f9446'][i%3]);for(let i=0;i<17;i++)plant(2283,230+i*42,L1,11+w()*8,['#7da84d','#5f9446'][i%2])
   for(const [x,y,r] of [[1300,300,17],[1352,322,16],[1372,372,15],[1318,402,16],[1268,362,14],[1392,292,14],[1232,432,15],[1168,560,18],[1128,578,17],[1178,592,15],[1058,566,16],[1022,592,15],[1212,492,13]])plant(x,y,L1,r,greens[r%5])
   for(let i=0;i<30;i++){const y=160+i*23;if(y<480||y>600)plant(1712+w()*24,y,L1-3,7+w()*8,greens[floor(w()*5)],.9)}for(const y of [1000,1050,1085])plant(1712,y,0,14,greens[1])

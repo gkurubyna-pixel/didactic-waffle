@@ -16,7 +16,7 @@ a,p{position:fixed;margin:0;background:#112432e6;color:#fff;border-radius:12px;p
 <script>
 window.school=GusanExterior(document.getElementById('view'))
 // 보는 곳: [돌린 각도, 내려보는 각도, 거리, 바라보는 점(드론 사진 좌표 x, y와 높이)]
-const 보기={전체:[.72,.42,2100,1420,760,30],정문:[.45,.42,430,640,1190,0],학생동:[.95,.16,900,1560,900,80],운동장:[1.25,.3,1100,1800,560,40],뒤뜰:[2.75,.42,950,1300,480,40],하늘:[0,1.5,2300,1380,680,0]}
+const 보기={전체:[.72,.42,2100,1420,760,30],정문:[-.18,.15,140,457,1314,-29],학생동:[.95,.16,900,1560,900,80],운동장:[1.25,.3,1100,1800,560,40],뒤뜰:[2.75,.42,950,1300,480,40],하늘:[0,1.5,2300,1380,680,0]}
 const list=[...document.querySelectorAll('nav button')],pick=b=>{school.fly(...보기[b.textContent]);list.forEach(o=>o.setAttribute('aria-pressed',o===b))}
 list.forEach(b=>b.onclick=()=>pick(b));list[0].setAttribute('aria-pressed','true')
 </script>
