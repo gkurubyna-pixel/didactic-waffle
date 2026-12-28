@@ -12,3 +12,19 @@ filters.forEach((b,n)=>b.onclick=()=>{
   document.getElementById('num').textContent=cards.filter(c=>!c.hidden).length
 })
 })()
+
+function showSection(){
+ const creating=location.hash==='#create'
+ document.querySelector('.hero').hidden=creating
+ document.getElementById('spaces').hidden=creating
+ document.getElementById('create').hidden=!creating
+ document.title=(creating?'콘텐츠 만들기 · ':'')+'구산고 가상 캠퍼스'
+ for(const a of document.querySelectorAll('#nav a')){
+   if(a.hash && a.hash===location.hash)a.setAttribute('aria-current','page')
+   else a.removeAttribute('aria-current')
+ }
+ if(location.hash==='#spaces')document.getElementById('spaces').scrollIntoView({behavior:'instant'})
+ else window.scrollTo({top:0,behavior:'instant'})
+}
+addEventListener('hashchange',showSection)
+showSection()
