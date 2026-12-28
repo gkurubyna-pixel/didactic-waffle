@@ -5,22 +5,22 @@ RoomFeatures.register(c=>c.id==='art_room',(c,ui)=>{
   o.position.set(x,y,z);scene.add(o);return o
  }
  const lights=scene.children.filter(o=>o.isLight).map(o=>[o,o.intensity])
- const doors=[1.35,11.65].map(y=>{
+ const doors=[1.262,10.888].map(y=>{
   const door=new T.Group();scene.add(door);door.position.set(8.13,y,0)
   for(const s of [-1,1]){
-   for(const [w,d,h,col,b,z] of [[.08,.82,2.18,0xb57b49,.4125,1.09],[.095,.29,.33,0xb0c9d3,.41,1.58],[.115,.036,.18,0x344350,.07,1]]){
+   for(const [w,d,h,col,b,z] of [[.08,.766,2.18,0xb57b49,.3855,1.09],[.095,.29,.33,0xb0c9d3,.41,1.58],[.115,.036,.18,0x344350,.07,1]]){
     door.add(mesh(new T.BoxGeometry(w,d,h),col,0,s*b,z))
    }
   }return door
  })
  const taps=[2.35,3.55,4.75].map(x=>{
-  const water=mesh(new T.CylinderGeometry(.012,.016,.356,12),0x62caff,x,.364,.942)
+  const water=mesh(new T.CylinderGeometry(.012,.016,.356,12),0x62caff,x,.34,.942)
   water.rotation.x=Math.PI/2
-  const ring=mesh(new T.TorusGeometry(.075,.005,6,32),0x8eeaff,x,.364,.77)
+  const ring=mesh(new T.TorusGeometry(.075,.005,6,32),0x8eeaff,x,.34,.77)
   return {water,ring,x,on:false}
  })
  const marks=Array.from({length:9},(_,i)=>{
-  const o=mesh(new T.SphereGeometry(1,16,10),colors[0],2.83+.18*Math.cos(i*2.4),11.84,1.07+.29*Math.sin(i*2.4))
+  const o=mesh(new T.SphereGeometry(1,16,10),colors[0],2.83+.18*Math.cos(i*2.4),11.066,1.07+.29*Math.sin(i*2.4))
   o.scale.set(.095,.008,.07);return o
  })
  let lit,index,stroke
@@ -36,7 +36,7 @@ RoomFeatures.register(c=>c.id==='art_room',(c,ui)=>{
  }
  ui.add('KeyF','F 착석 / 일어나기',()=>ui.sit())
  ui.add('KeyT','T 수도',()=>{
-  const t=ui.nearest(taps,t=>[t.x,.364],1.48)
+  const t=ui.nearest(taps,t=>[t.x,.34],1.48)
   if(!t)return tell('뒤쪽 싱크대에 가까이 가세요')
   t.on=!t.on;tell((taps.indexOf(t)+1)+'번 수도 '+(t.on?'켜짐':'꺼짐'))
  })
@@ -45,7 +45,7 @@ RoomFeatures.register(c=>c.id==='art_room',(c,ui)=>{
  ui.add('KeyB','B 칠하기',()=>{
   const {held,x,y}=c.state
   if(!held||!['붓','물감','팔레트'].includes(c.label(held)))return tell('창가 준비대에서 E로 붓이나 물감, 팔레트를 집으세요')
-  if(Math.hypot(x-2.83,y-11.85)>1.48)return tell('칠판 왼쪽 이젤에 가까이 가세요')
+  if(Math.hypot(x-2.83,y-11.075)>1.48)return tell('칠판 왼쪽 이젤에 가까이 가세요')
   const o=marks[stroke++%9];o.visible=true;o.material.color.set(colors[index]);tell(names[index]+'으로 칠했어요')
  })
  ui.help.textContent='창가에서 E로 도구 집기 → 앞쪽 이젤에서 B로 칠하기'

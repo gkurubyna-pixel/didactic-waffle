@@ -6,7 +6,7 @@ modules.classroom=modules.art_room=(c,ui)=>{
  const pixel=c.id==='art_room',bg=pixel?'#fff8e9':'#18504a',key='board-'+c.id
  const palette=[pixel?'#182938':'#fcf7e4','#ffc851','#ff715e','#e781b7','#b898ff','#6dc7ff','#71e9a0',bg]
  const w=720,h=pixel?510:400,cv=stage(w,h),p=cv.getContext('2d',{willReadFrequently:true})
- const panel=ui.kit.panel(c.groups[2],cv,...(pixel?[3.24,12.87,1.66,1.44,1.02]:[4.05,7.91,1.53,2.31,1.28]))
+ const panel=ui.kit.panel(c.groups[2],cv,...(pixel?[3.24,12.028,1.66,1.44,1.02]:[4.05,7.91,1.53,2.31,1.28]))
  panel.visible=false
  const history=[]
  let index=0,prev=null,active=null,changed=false
