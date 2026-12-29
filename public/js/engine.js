@@ -40,13 +40,14 @@ let student=GusanStudent.dress(T,groups.slice(H,H+7),GusanStudent.saved())
   // 위쪽 막대에서 성별과 옷을 바로 바꾼다.
   const link=(text,change)=>{
     const a=document.createElement('button');a.type='button';a.className='wear';a.textContent=text
-    a.onclick=()=>{const v=GusanStudent.saved();change(v);GusanStudent.save(v);student=GusanStudent.dress(T,groups.slice(H,H+7),v);tell(GusanStudent.name(v));a.blur()}
+    a.onclick=()=>{const v=GusanStudent.saved();change(v);GusanStudent.save(v);student=GusanStudent.dress(T,groups.slice(H,H+7),v);tell(text==='가방'?(v.bag?'가방 메기':'가방 벗기'):GusanStudent.name(v));a.blur()}
     $('area').before(a)
   }
   link('남 · 여',v=>v.sex=v.sex==='m'?'f':'m')
   link('옷 바꾸기',v=>GusanStudent.next(v))
   link('머리 바꾸기',v=>GusanStudent.hair(v))
   link('모습 바꾸기',v=>GusanStudent.look(v))
+  link('가방',v=>v.bag=v.bag===false)
 }
 
 let hdDistance=0,hdCut=true,hdView=-1,hdPos=new T.Vector3()
