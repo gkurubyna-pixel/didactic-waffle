@@ -28,3 +28,23 @@ function showSection(){
 }
 addEventListener('hashchange',showSection)
 showSection()
+
+const copyRequest=document.getElementById('copyRequest')
+if(copyRequest){
+ copyRequest.hidden=false
+ copyRequest.onclick=async()=>{
+  const example=document.getElementById('requestText')
+  const result=document.getElementById('copyResult')
+  try{
+   await navigator.clipboard.writeText(example.textContent)
+   result.textContent='복사했어요. AI 대화창에 붙여 넣으세요.'
+  }catch{
+   const range=document.createRange()
+   range.selectNodeContents(example)
+   const selection=window.getSelection()
+   selection.removeAllRanges()
+   selection.addRange(range)
+   result.textContent='선택된 문장을 직접 복사해 주세요.'
+  }
+ }
+}
